@@ -576,5 +576,10 @@ fx_crit_00                icon_weapon_pulse          bg_ruins
 | 仓库读取 | 成功，`git clone https://github.com/baconzha/rougDY.git` |
 | 实际工程路径 | `roguelike/`（文档原写 `game/roguelike/`，以仓库为准） |
 | 分支 | `feat/art-ad02-characters` |
-| 提交 | 见下方提交哈希与推送结果 |
+| 提交 | `a1c22e3 feat(art): 新增艾拉/铁壁角色图集与风格板`（11 个文件，+1308 行） |
+| 推送 | **失败**：`could not read Username for 'https://github.com'`，沙箱无 push 凭据；分支目前只在本地工作副本 |
 | `assets/manifest.json` | 本批新建并写入 1 个图集、16 帧 |
+
+**需要谁来做：** 有仓库写权限的同学在本地把该分支推上去（`git push -u origin feat/art-ad02-characters`），或给执行环境配置只对 `feat/*` 生效的推送凭据；本批文件已 commit，未推 `main`。
+
+**包体提醒：** `assets/` 目前含 659 KB 文档图（参考图/色板/规范图），不参与运行时，但会计入主包。建议在 AD-12 图集整理时把 `assets/art_style/` 移到仓库根 `art/style_board/`，`assets/` 只留 `art_style.md`。
