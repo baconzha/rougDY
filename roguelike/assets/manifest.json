@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-19",
-  "task": "AD-02 / AD-03",
+  "task": "AD-02 / AD-03 / AD-10",
   "owner": "A1 角色场景",
   "coordinate": "逻辑像素 720×1280，锚点底部中心，透明边距 2px",
   "atlases": [
@@ -487,5 +487,20 @@
       ],
       "anchor": "bottom_center"
     }
-  }
+  },
+  "backgrounds": [
+    {
+      "name": "bg_ruins",
+      "image": "bg/bg_ruins.png",
+      "preview": "bg/preview_bg_ruins.png",
+      "size": [
+        720,
+        1280
+      ],
+      "tileable": "xy",
+      "maxLuminance": "#2E1B4D",
+      "gameplayElements": false,
+      "centerClearRadius": 300
+    }
+  ]
 }
