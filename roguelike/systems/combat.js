@@ -3,11 +3,14 @@
 const tuning = require('../core/tuning');
 const createEnemy = require('../entities/enemy').createEnemy;
 
-// 战斗编排：自动索敌开火、子弹命中、暴击、伤害数字、敌人追击与接触伤害
+// 战斗编排：自动索敌开火、子弹命中、暴击/穿透/分裂、冻结与爆炸、敌人追击与接触伤害
 
 function createCombat(options) {
   const player = options.player;
-  const weapon = tuning.weapon.pulse;
+  const stats = options.stats || { values: {} };
+  const onKill = options.onKill;
+  const rng = options.rng || Math.random;
+  const weapon = tuning.weapon[tuning.weapon.currentId];
 
   const state = {
     enemies: [],
@@ -25,6 +28,10 @@ function createCombat(options) {
 
   let elapsed = 0;
   let fireTimer = 0;
+
+  function valueOf(key) {
+    return stats.values[key] || 0;
+  }
 
   function spawnEnemy(x, y, type) {
     const enemy = createEnemy({ x: x, y: y, type: type });
@@ -76,33 +83,60 @@ function createCombat(options) {
 
   function fire(target) {
     const playerState = player.state;
-    let dx = target.state.x - playerState.x;
-    let dy = target.state.y - playerState.y;
-    const length = Math.sqrt(dx * dx + dy * dy) || 1;
-    dx /= length;
-    dy /= length;
+    const baseAngle = Math.atan2(target.state.y - playerState.y, target.state.x - playerState.x);
+    const count = 1 + Math.round(valueOf('projectiles'));
+    const offsetStart = (count - 1) / 2;
+    for (let i = 0; i < count; i++) {
+      const angle = baseAngle + (i - offsetStart) * tuning.proc.multishotSpread;
+      const dirX = Math.cos(angle);
+      const dirY = Math.sin(angle);
+      state.bullets.push({
+        x: playerState.x + dirX * (playerState.radius + 6),
+        y: playerState.y + dirY * (playerState.radius + 6),
+        dirX: dirX,
+        dirY: dirY,
+        speed: weapon.bulletSpeed,
+        radius: weapon.bulletRadius,
+        damage: weapon.damage,
+        pierceLeft: Math.round(valueOf('pierce')),
+        hitIds: [],
+        life: weapon.range / weapon.bulletSpeed
+      });
+    }
+    state.bulletsFired += count;
+  }
 
-    state.bullets.push({
-      x: playerState.x + dx * (playerState.radius + 6),
-      y: playerState.y + dy * (playerState.radius + 6),
-      dirX: dx,
-      dirY: dy,
-      speed: weapon.bulletSpeed,
-      radius: weapon.bulletRadius,
-      damage: weapon.damage,
-      life: weapon.range / weapon.bulletSpeed
-    });
-    state.bulletsFired += 1;
+  function explode(enemy) {
+    const radius = tuning.proc.explosiveRadius;
+    const damage = Math.round(tuning.proc.explosiveDamage * (1 + valueOf('dmgPct')));
+    const list = state.enemies;
+    for (let i = 0; i < list.length; i++) {
+      const other = list[i];
+      if (other === enemy || other.state.dead) continue;
+      const dx = other.state.x - enemy.state.x;
+      const dy = other.state.y - enemy.state.y;
+      if (dx * dx + dy * dy > radius * radius) continue;
+      other.takeDamage(damage);
+      state.damageDealt += damage;
+      addDamageNumber(other.state.x, other.state.y - other.state.radius, damage, false);
+    }
   }
 
   function applyHit(enemy, bullet) {
-    const crit = Math.random() < weapon.critChance;
-    const damage = Math.round(bullet.damage * (crit ? weapon.critMultiplier : 1));
+    const crit = rng() < weapon.critChance + valueOf('critChance');
+    const damage = Math.round(bullet.damage * (1 + valueOf('dmgPct')) * (crit ? weapon.critMultiplier : 1));
     enemy.takeDamage(damage);
     state.damageDealt += damage;
     state.lastDamage = damage;
     state.lastCrit = crit;
     addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
+
+    if (valueOf('frostChance') > 0 && rng() < valueOf('frostChance')) {
+      enemy.applySlow(tuning.proc.frostSlow, tuning.proc.frostDuration);
+    }
+    if (valueOf('explosiveChance') > 0 && rng() < valueOf('explosiveChance')) {
+      explode(enemy);
+    }
   }
 
   function updateBullets(dt) {
@@ -113,32 +147,39 @@ function createCombat(options) {
       bullet.y += bullet.dirY * bullet.speed * dt;
       bullet.life -= dt;
 
-      let hit = false;
+      let consumed = false;
       for (let j = 0; j < state.enemies.length; j++) {
         const enemy = state.enemies[j];
         if (enemy.state.dead) continue;
+        if (bullet.hitIds.indexOf(enemy.state.id) >= 0) continue;
         const dx = enemy.state.x - bullet.x;
         const dy = enemy.state.y - bullet.y;
         const reach = enemy.state.radius + bullet.radius;
-        if (dx * dx + dy * dy <= reach * reach) {
-          applyHit(enemy, bullet);
-          hit = true;
+        if (dx * dx + dy * dy > reach * reach) continue;
+
+        applyHit(enemy, bullet);
+        bullet.hitIds.push(enemy.state.id);
+        if (bullet.pierceLeft > 0) {
+          bullet.pierceLeft -= 1; // 穿透：继续飞，同一敌人不重复结算
+        } else {
+          consumed = true;
           break;
         }
       }
 
-      // 脉冲步枪穿透 0：命中即消失
-      if (hit || bullet.life <= 0) list.splice(i, 1);
+      if (consumed || bullet.life <= 0) list.splice(i, 1);
     }
   }
 
   function removeDeadEnemies() {
     const list = state.enemies;
     for (let i = list.length - 1; i >= 0; i--) {
-      if (!list[i].state.dead) continue;
+      const enemy = list[i];
+      if (!enemy.state.dead) continue;
       list.splice(i, 1);
       state.kills += 1;
       if (state.firstKillAt === null) state.firstKillAt = elapsed;
+      if (onKill) onKill(enemy.state.x, enemy.state.y);
     }
   }
 
@@ -168,7 +209,7 @@ function createCombat(options) {
       return;
     }
     fire(target);
-    fireTimer = weapon.interval;
+    fireTimer = weapon.interval / (1 + valueOf('fireRatePct'));
   }
 
   function updateDamageNumbers(dt) {

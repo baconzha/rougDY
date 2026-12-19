@@ -23,12 +23,18 @@ function createEnemy(options) {
     maxHp: maxHp,
     dead: false,
     hitFlash: 0,
+    slowTimer: 0,
+    slowFactor: 1,
     facingX: 0,
     facingY: 0
   };
 
   function update(dt, targetX, targetY) {
     if (state.hitFlash > 0) state.hitFlash = Math.max(0, state.hitFlash - dt);
+    if (state.slowTimer > 0) {
+      state.slowTimer = Math.max(0, state.slowTimer - dt);
+      if (state.slowTimer === 0) state.slowFactor = 1;
+    }
 
     const dx = targetX - state.x;
     const dy = targetY - state.y;
@@ -40,10 +46,17 @@ function createEnemy(options) {
 
     const stopDistance = state.radius + tuning.player.radius;
     if (distance > stopDistance) {
-      const step = Math.min(state.speed * dt, distance - stopDistance);
+      const speed = state.speed * state.slowFactor;
+      const step = Math.min(speed * dt, distance - stopDistance);
       state.x += state.facingX * step;
       state.y += state.facingY * step;
     }
+  }
+
+  // 冻结弹：减速取更强的一次，持续取更长
+  function applySlow(factor, duration) {
+    state.slowFactor = Math.min(state.slowFactor, 1 - factor);
+    state.slowTimer = Math.max(state.slowTimer, duration);
   }
 
   function takeDamage(amount) {
@@ -60,7 +73,8 @@ function createEnemy(options) {
   return {
     state: state,
     update: update,
-    takeDamage: takeDamage
+    takeDamage: takeDamage,
+    applySlow: applySlow
   };
 }
 

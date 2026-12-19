@@ -18,6 +18,8 @@ const state = {
     moveY: 0,
     hp: 0,
     maxHp: 0,
+    shield: 0,
+    shieldMax: 0,
     dashCd: 0,
     invincible: 0,
     dashing: false
@@ -35,6 +37,43 @@ const state = {
     lastCrit: false,
     firstKillAt: null,
     nearestDistance: null
+  },
+  exp: {
+    gems: 0,
+    collected: 0,
+    nearestX: null,
+    nearestY: null
+  },
+  upgrade: {
+    active: false,
+    level: 1,
+    exp: 0,
+    expToNext: 0,
+    totalExp: 0,
+    draws: 0,
+    pityCounter: 0,
+    offered: [],
+    offeredRarities: [],
+    lastChoice: null,
+    maxedCards: [],
+    cores: [],
+    firstUpgradeAt: null,
+    cardCenters: []
+  },
+  stats: {
+    dmgPct: 0,
+    fireRatePct: 0,
+    critChance: 0,
+    pierce: 0,
+    projectiles: 0,
+    moveSpeedPct: 0,
+    maxHpAdd: 0,
+    pickupRadiusPct: 0,
+    regenPerSec: 0,
+    shieldAdd: 0,
+    frostChance: 0,
+    explosiveChance: 0,
+    weaponLevel: 0
   },
   input: {
     joystickActive: false,

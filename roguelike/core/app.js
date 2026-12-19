@@ -1,6 +1,6 @@
 'use strict';
 
-// 应用装配：画布、输入、世界与主循环；game.js 只负责创建和启动
+// 应用装配：画布、输入、世界、经验成长与主循环；game.js 只负责创建和启动
 
 const platform = require('../platform/tt');
 const probe = require('./probe');
@@ -8,10 +8,13 @@ const screen = require('./screen');
 const tuning = require('./tuning');
 const createLoop = require('./loop').createLoop;
 const createInput = require('./input').createInput;
+const createStats = require('../systems/stats').createStats;
 const createPlayer = require('../entities/player').createPlayer;
 const createCombat = require('../systems/combat').createCombat;
+const createUpgrade = require('../systems/upgrade').createUpgrade;
 const createSpawner = require('../systems/spawn').createSpawner;
 const combatScene = require('./combat_scene');
+const levelupScene = require('./levelup_scene');
 
 function createApp() {
   const RG = probe.state;
@@ -23,22 +26,39 @@ function createApp() {
 
   const ctx = canvas.getContext('2d');
   const viewport = screen.createViewport(canvas);
-  const player = createPlayer({ width: viewport.width, height: viewport.height });
+  const stats = createStats();
+  const player = createPlayer({ width: viewport.width, height: viewport.height, stats: stats });
   const input = createInput({
     toLogical: function (clientX, clientY) {
       return screen.toLogical(viewport, clientX, clientY);
     },
     dashButton: tuning.dashButton
   });
-  const combat = createCombat({ player: player });
+  const upgrade = createUpgrade({
+    player: player,
+    stats: stats,
+    onOpen: function () {
+      input.reset(); // 三选一期间不接受摇杆输入
+    }
+  });
+  const combat = createCombat({
+    player: player,
+    stats: stats,
+    onKill: upgrade.dropExp
+  });
   const spawner = createSpawner({
     combat: combat,
     player: player,
     width: viewport.width,
     height: viewport.height
   });
-  const world = { player: player.state, joystick: input.getJoystick(), combat: combat.state };
-
+  const world = {
+    player: player.state,
+    joystick: input.getJoystick(),
+    combat: combat.state,
+    upgrade: upgrade.state,
+    stats: stats
+  };
 
   function syncProbe() {
     const state = player.state;
@@ -51,6 +71,8 @@ function createApp() {
     RG.player.dashing = state.dashing;
     RG.player.hp = state.hp;
     RG.player.maxHp = state.maxHp;
+    RG.player.shield = state.shield;
+    RG.player.shieldMax = state.shieldMax;
 
     const joystick = input.getJoystick();
     RG.input.joystickActive = joystick.active;
@@ -70,20 +92,55 @@ function createApp() {
     RG.combat.lastCrit = combat.state.lastCrit;
     RG.combat.firstKillAt = combat.state.firstKillAt;
     RG.combat.nearestDistance = combat.nearestDistance();
+
+    const upgradeState = upgrade.state;
+    RG.upgrade.active = upgradeState.active;
+    RG.upgrade.level = upgradeState.level;
+    RG.upgrade.exp = upgradeState.exp;
+    RG.upgrade.expToNext = upgradeState.expToNext;
+    RG.upgrade.totalExp = upgradeState.totalExp;
+    RG.upgrade.draws = upgradeState.draws;
+    RG.upgrade.pityCounter = upgradeState.pityCounter;
+    RG.upgrade.offered = upgradeState.offered.map(function (card) { return card.id; });
+    RG.upgrade.offeredRarities = upgradeState.offered.map(function (card) { return card.rarity; });
+    RG.upgrade.lastChoice = upgradeState.lastChoice;
+    RG.upgrade.maxedCards = upgradeState.maxed.slice();
+    RG.upgrade.cores = upgradeState.cores.slice();
+    RG.upgrade.firstUpgradeAt = upgradeState.firstUpgradeAt;
+    RG.upgrade.cardCenters = upgradeState.active ? levelupScene.cardCenters() : [];
+
+    RG.exp.gems = upgradeState.gems.length;
+    RG.exp.collected = upgradeState.gemsCollected;
+    const gem = upgrade.nearestGem();
+    RG.exp.nearestX = gem ? gem.x : null;
+    RG.exp.nearestY = gem ? gem.y : null;
+
+    for (const key in RG.stats) {
+      if (Object.prototype.hasOwnProperty.call(stats.values, key)) {
+        RG.stats[key] = stats.values[key];
+      }
+    }
   }
 
   function update(step) {
+    // 三选一期间世界与 tick 一起冻结，只保留渲染
+    if (upgrade.state.active) return;
+
     RG.tick += 1;
     const move = input.getMove();
     player.update(step, move.x, move.y, input.consumeDash());
     spawner.update(step);
     combat.update(step);
+    upgrade.update(step);
     syncProbe();
   }
 
   function render(alpha, fps) {
     RG.fps = fps;
     combatScene.render(ctx, viewport, RG, world, alpha);
+    if (upgrade.state.active) {
+      levelupScene.render(ctx, viewport, upgrade.state, stats, alpha);
+    }
   }
 
   const loop = createLoop({
@@ -92,10 +149,30 @@ function createApp() {
     requestFrame: platform.requestFrame
   });
 
-  platform.onTouchStart(input.handleTouchStart);
-  platform.onTouchMove(input.handleTouchMove);
-  platform.onTouchEnd(input.handleTouchEnd);
-  platform.onTouchCancel(input.handleTouchEnd);
+  // 三选一期间触摸只用于选卡，其余时间交给输入层
+  platform.onTouchStart(function (event) {
+    if (!upgrade.state.active) {
+      input.handleTouchStart(event);
+      return;
+    }
+    const touches = event.changedTouches || event.touches || [];
+    if (touches.length === 0) return;
+    const point = screen.toLogical(viewport, touches[0].clientX, touches[0].clientY);
+    const index = levelupScene.hitTest(point.x, point.y);
+    if (index >= 0) upgrade.choose(index);
+  });
+  platform.onTouchMove(function (event) {
+    if (upgrade.state.active) return;
+    input.handleTouchMove(event);
+  });
+  platform.onTouchEnd(function (event) {
+    if (upgrade.state.active) return;
+    input.handleTouchEnd(event);
+  });
+  platform.onTouchCancel(function (event) {
+    if (upgrade.state.active) return;
+    input.handleTouchEnd(event);
+  });
   platform.onKeyDown(input.handleKeyDown);
   platform.onKeyUp(input.handleKeyUp);
 

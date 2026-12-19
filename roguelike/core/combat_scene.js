@@ -144,9 +144,26 @@ function drawDashButton(ctx, player) {
   ctx.textAlign = 'left';
 }
 
+function drawGems(ctx, gems) {
+  if (gems.length === 0) return;
+  ctx.fillStyle = '#7CFF6B';
+  for (let i = 0; i < gems.length; i++) {
+    const gem = gems[i];
+    const r = tuning.exp.gemRadius;
+    ctx.beginPath();
+    ctx.moveTo(gem.x, gem.y - r);
+    ctx.lineTo(gem.x + r, gem.y);
+    ctx.lineTo(gem.x, gem.y + r);
+    ctx.lineTo(gem.x - r, gem.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
 function drawHud(ctx, w, h, state, world, alpha) {
   const player = world.player;
   const combat = world.combat;
+  const upgrade = world.upgrade;
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FF3D9A';
@@ -157,26 +174,27 @@ function drawHud(ctx, w, h, state, world, alpha) {
   ctx.font = '24px sans-serif';
   ctx.fillText('tick ' + state.tick + '   fps ' + state.fps, w / 2, 170);
   ctx.fillText(
-    'HP ' + player.hp + '/' + player.maxHp +
+    'HP ' + Math.ceil(player.hp) + '/' + player.maxHp +
+    '   护盾 ' + Math.ceil(player.shield) +
     '   击杀 ' + combat.kills +
-    '   同屏 ' + combat.enemies.length +
-    '   刷怪 ' + combat.spawned,
+    '   同屏 ' + combat.enemies.length,
     w / 2, 205
   );
   ctx.fillText(
-    '子弹 ' + combat.bullets.length +
-    '   伤害数字 ' + combat.damageNumbers.length + '/' + tuning.damageNumber.cap +
-    '   伤害 ' + combat.lastDamage +
-    (combat.lastCrit ? ' 暴击' : ''),
+    'Lv ' + upgrade.level +
+    '   经验 ' + upgrade.exp + '/' + upgrade.expToNext +
+    '   宝石 ' + upgrade.gems.length +
+    '   伤害 ' + combat.lastDamage,
     w / 2, 240
   );
 
   drawHealthBar(ctx, w / 2, 262, 360, player.hp / player.maxHp, '#00E5FF');
+  drawHealthBar(ctx, w / 2, 274, 360, upgrade.exp / upgrade.expToNext, '#7CFF6B');
 
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(232, 246, 255, 0.55)';
   ctx.font = '22px sans-serif';
-  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 308);
+  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 316);
 
   ctx.fillStyle = 'rgba(232, 246, 255, 0.5)';
   ctx.font = '20px sans-serif';
@@ -195,6 +213,7 @@ function render(ctx, viewport, state, world, alpha) {
 
   drawGrid(ctx, w, h);
   drawJoystick(ctx, world.joystick);
+  drawGems(ctx, world.upgrade.gems);
   drawEnemies(ctx, world.combat.enemies);
   drawBullets(ctx, world.combat.bullets);
   drawPlayer(ctx, world.player);
