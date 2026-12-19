@@ -1,0 +1,844 @@
+{
+  "generatedAt": "2026-12-19T12:33:08.505Z",
+  "node": "v22.23.4",
+  "results": [
+    {
+      "scenario": "boot",
+      "checks": [
+        {
+          "id": "B1",
+          "desc": "入口可加载且场景切到 combat",
+          "expected": "combat",
+          "actual": "combat",
+          "pass": true
+        },
+        {
+          "id": "B2",
+          "desc": "逻辑分辨率 720x1280",
+          "expected": "720x1280",
+          "actual": "720x1280",
+          "pass": true
+        },
+        {
+          "id": "B3",
+          "desc": "主循环推进 tick",
+          "expected": ">0",
+          "actual": 29,
+          "pass": true
+        },
+        {
+          "id": "B4",
+          "desc": "globalThis.__RG 不可写",
+          "expected": "writable=false",
+          "actual": "writable=false",
+          "pass": true
+        },
+        {
+          "id": "B5",
+          "desc": "玩家初始位置为屏幕中心",
+          "expected": "360,640",
+          "actual": "360,640",
+          "pass": true
+        },
+        {
+          "id": "B6",
+          "desc": "渲染被调用",
+          "expected": "fillText>0",
+          "actual": "fillText=233",
+          "pass": true
+        },
+        {
+          "id": "B7",
+          "desc": "启动埋点存在",
+          "expected": "boot",
+          "actual": "boot",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "tick": 29,
+        "texts": [
+          "ROGUELIKE",
+          "tick 29   fps 0",
+          "HP 100/100   击杀 0   同屏 1   刷怪 1",
+          "子弹 0   伤害数字 1/30   伤害 12",
+          "WASD / 方向键移动 · 空格冲刺 · 自动索敌开火",
+          "fixed 1/60 · alpha 0.00"
+        ]
+      },
+      "wallMs": 85
+    },
+    {
+      "scenario": "autotarget",
+      "checks": [
+        {
+          "id": "T1",
+          "desc": "自动索敌指向最近敌人（正上方）",
+          "expected": "dir=(0,-1)",
+          "actual": "(0.000,-1.000)",
+          "pass": true
+        },
+        {
+          "id": "T2",
+          "desc": "nearestDistance 探针=300",
+          "expected": "300",
+          "actual": "300",
+          "pass": true
+        },
+        {
+          "id": "T3",
+          "desc": "射程边界 520px 不开火（严格小于）",
+          "expected": "+1",
+          "actual": "1",
+          "pass": true
+        },
+        {
+          "id": "T4",
+          "desc": "射程 519px 立即开火",
+          "expected": "+2",
+          "actual": "2",
+          "pass": true
+        },
+        {
+          "id": "T5",
+          "desc": "背后目标可自动索敌（360°）",
+          "expected": "dir=(-1,0)",
+          "actual": "(-1.000,0.000)",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "bulletsFired": 3
+      },
+      "wallMs": 85
+    },
+    {
+      "scenario": "cadence",
+      "checks": [
+        {
+          "id": "C1",
+          "desc": "10 秒内开火次数≈13（0.8s 间隔）",
+          "expected": "13±1",
+          "actual": "13 shots / 10s",
+          "pass": true
+        },
+        {
+          "id": "C2",
+          "desc": "开火间隔=48~49 tick（0.8~0.817s）",
+          "expected": "48 或 49",
+          "actual": "48",
+          "pass": true
+        },
+        {
+          "id": "C3",
+          "desc": "平均射击间隔 0.8s",
+          "expected": "0.8s",
+          "actual": "0.8000s",
+          "pass": true
+        },
+        {
+          "id": "C4",
+          "desc": "tuning.interval=0.8",
+          "expected": "0.8",
+          "actual": "0.8",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "fireTicks": [
+          1,
+          49,
+          97,
+          145,
+          193,
+          241,
+          289,
+          337,
+          385,
+          433,
+          481,
+          529,
+          577
+        ],
+        "gaps": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "hits": 13
+      },
+      "wallMs": 73
+    },
+    {
+      "scenario": "damage",
+      "checks": [
+        {
+          "id": "D1",
+          "desc": "非暴击单发伤害=12",
+          "expected": "12",
+          "actual": "12",
+          "pass": true
+        },
+        {
+          "id": "D2",
+          "desc": "20HP 爬虫两发击杀",
+          "expected": "dead=true, kills=1",
+          "actual": "dead=true, kills=1",
+          "pass": true
+        },
+        {
+          "id": "D3",
+          "desc": "累计伤害 24",
+          "expected": "24",
+          "actual": "24",
+          "pass": true
+        },
+        {
+          "id": "D4",
+          "desc": "暴击单发伤害=18（12×1.5）",
+          "expected": "18",
+          "actual": "18",
+          "pass": true
+        },
+        {
+          "id": "D5",
+          "desc": "暴击标记进探针",
+          "expected": "lastCrit=true",
+          "actual": "true",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "nonCrit": 12,
+        "crit": 18
+      },
+      "wallMs": 82
+    },
+    {
+      "scenario": "whitebox",
+      "checks": [
+        {
+          "id": "W1",
+          "desc": "伤害数字上限 30 封顶",
+          "expected": "30",
+          "actual": "30",
+          "pass": true
+        },
+        {
+          "id": "W2",
+          "desc": "超出时丢弃最旧（FIFO）",
+          "expected": "first=15,last=44",
+          "actual": "first=15,last=44",
+          "pass": true
+        },
+        {
+          "id": "W3",
+          "desc": "峰值探针记录 30",
+          "expected": "30",
+          "actual": "30",
+          "pass": true
+        },
+        {
+          "id": "W4",
+          "desc": "暴击率≈5%（±1.5%）",
+          "expected": "0.05±0.015",
+          "actual": "0.0500",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "critRate": 0.05,
+        "damageNumberLenBefore": 30,
+        "capAfterManyHits": 30
+      },
+      "wallMs": 76
+    },
+    {
+      "scenario": "chase",
+      "checks": [
+        {
+          "id": "E1",
+          "desc": "爬虫单帧位移≈55/60≈0.9167px",
+          "expected": "0.9167",
+          "actual": "0.9167",
+          "pass": true
+        },
+        {
+          "id": "E2",
+          "desc": "追击至接触距离后停住（18+20=38）",
+          "expected": "38",
+          "actual": "38.000",
+          "pass": true
+        },
+        {
+          "id": "E3",
+          "desc": "不穿模/不越过玩家",
+          "expected": "distance>=38",
+          "actual": "38.000",
+          "pass": true
+        },
+        {
+          "id": "E4",
+          "desc": "接触前不掉血（0~2.8s）",
+          "expected": "hp=100",
+          "actual": "100",
+          "pass": true
+        },
+        {
+          "id": "E5",
+          "desc": "爬虫为直线追击，不做绕行",
+          "expected": "按直线逼近",
+          "actual": "ok",
+          "pass": true
+        },
+        {
+          "id": "E6",
+          "desc": "玩家右移后敌人向右跟随",
+          "expected": "敌人 x 增大",
+          "actual": "19.13",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "startDistance": 300,
+        "finalDistance": 38
+      },
+      "wallMs": 77
+    },
+    {
+      "scenario": "contact",
+      "checks": [
+        {
+          "id": "K1",
+          "desc": "接触伤害单次=8（末次按剩余血量夹取）",
+          "expected": "8（末次 4）",
+          "actual": "8/4",
+          "pass": true
+        },
+        {
+          "id": "K2",
+          "desc": "受击间隔=0.5s（30/31 tick）",
+          "expected": "30 或 31",
+          "actual": "31",
+          "pass": true
+        },
+        {
+          "id": "K3",
+          "desc": "10 秒内受击 13 次（含清零后停止）",
+          "expected": "13",
+          "actual": "13",
+          "pass": true
+        },
+        {
+          "id": "K4",
+          "desc": "HP 夹到 0 不出现负数",
+          "expected": "0",
+          "actual": "0",
+          "pass": true
+        },
+        {
+          "id": "K6",
+          "desc": "HP=0 后应停止操作（死亡闭环）",
+          "expected": "位移=0 且不再开火",
+          "actual": "位移=220.0, 子弹+14, 击杀+0",
+          "pass": false
+        }
+      ],
+      "obs": {
+        "hits": [
+          {
+            "tick": 89,
+            "delta": 8,
+            "hp": 92
+          },
+          {
+            "tick": 120,
+            "delta": 8,
+            "hp": 84
+          },
+          {
+            "tick": 151,
+            "delta": 8,
+            "hp": 76
+          },
+          {
+            "tick": 182,
+            "delta": 8,
+            "hp": 68
+          },
+          {
+            "tick": 213,
+            "delta": 8,
+            "hp": 60
+          },
+          {
+            "tick": 244,
+            "delta": 8,
+            "hp": 52
+          },
+          {
+            "tick": 275,
+            "delta": 8,
+            "hp": 44
+          },
+          {
+            "tick": 306,
+            "delta": 8,
+            "hp": 36
+          },
+          {
+            "tick": 337,
+            "delta": 8,
+            "hp": 28
+          },
+          {
+            "tick": 368,
+            "delta": 8,
+            "hp": 20
+          },
+          {
+            "tick": 399,
+            "delta": 8,
+            "hp": 12
+          },
+          {
+            "tick": 430,
+            "delta": 8,
+            "hp": 4
+          },
+          {
+            "tick": 461,
+            "delta": 4,
+            "hp": 0
+          }
+        ],
+        "gapTicks": [
+          31
+        ],
+        "hpEnd": 0
+      },
+      "wallMs": 80
+    },
+    {
+      "scenario": "corpse",
+      "checks": [
+        {
+          "id": "P1",
+          "desc": "敌人当帧被击杀",
+          "expected": "dead=true,kills=1",
+          "actual": "dead=true,kills=1",
+          "pass": true
+        },
+        {
+          "id": "P2",
+          "desc": "死亡当帧不再造成接触伤害",
+          "expected": "hp=100",
+          "actual": "hp=92",
+          "pass": false
+        }
+      ],
+      "obs": {
+        "hpAfter": 92,
+        "dead": true
+      },
+      "wallMs": 72
+    },
+    {
+      "scenario": "killtime",
+      "checks": [
+        {
+          "id": "F1",
+          "desc": "首只爬虫击杀时间 <1s（验收口径）",
+          "expected": "<1.0s",
+          "actual": "min=0.883 max=0.883",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "killTimes": [
+          0.883,
+          0.883,
+          0.883,
+          0.883,
+          0.883,
+          0.883,
+          0.883,
+          0.883,
+          0.883,
+          0.883
+        ]
+      },
+      "wallMs": 81
+    },
+    {
+      "scenario": "sweep",
+      "checks": [
+        {
+          "id": "N1",
+          "desc": "60~520px 全距离命中（无穿透漏判）",
+          "expected": "miss=0",
+          "actual": "miss=0",
+          "pass": true
+        },
+        {
+          "id": "N2",
+          "desc": "横向拉扯下开火",
+          "expected": "fired>0",
+          "actual": "fired=13",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "distances": 230,
+        "misses": [],
+        "fired": 13,
+        "hits": 13,
+        "accuracy": 1
+      },
+      "wallMs": 92
+    },
+    {
+      "scenario": "soak",
+      "checks": [
+        {
+          "id": "S1",
+          "desc": "180 秒模拟无异常抛出",
+          "expected": "no error",
+          "actual": "ok",
+          "pass": true
+        },
+        {
+          "id": "S2",
+          "desc": "同屏敌人数不超过 maxAlive=12",
+          "expected": "<=12",
+          "actual": "1",
+          "pass": true
+        },
+        {
+          "id": "S3",
+          "desc": "首杀时间 <1s",
+          "expected": "<1.0s",
+          "actual": "0.8833333333333344",
+          "pass": true
+        },
+        {
+          "id": "S4",
+          "desc": "3 分钟有持续击杀",
+          "expected": "kills>0",
+          "actual": "89",
+          "pass": true
+        },
+        {
+          "id": "S5",
+          "desc": "伤害数字峰值 <= cap(30)",
+          "expected": "<=30",
+          "actual": "1",
+          "pass": true
+        },
+        {
+          "id": "S6",
+          "desc": "HP 不为负",
+          "expected": ">=0",
+          "actual": "100",
+          "pass": true
+        },
+        {
+          "id": "S7",
+          "desc": "单帧 update+render 平均 <2ms",
+          "expected": "<2ms",
+          "actual": "0.006ms",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "frames": 10800,
+        "wallMs": 64,
+        "msPerFrame": 0.0059,
+        "kills": 89,
+        "spawned": 90,
+        "bulletsFired": 179,
+        "damageDealt": 2178,
+        "hpEnd": 100,
+        "hpZeroAtSec": null,
+        "peakAlive": 1,
+        "peakBullets": 1,
+        "peakDamageNumbers": 1,
+        "damageNumbersPeakProbe": 1,
+        "firstKillAt": 0.8833333333333344,
+        "scene": "combat",
+        "run": null,
+        "hudDamageLine": "子弹 0   伤害数字 1/30   伤害 12",
+        "tickEnd": 10798,
+        "fps": 60
+      },
+      "wallMs": 149
+    },
+    {
+      "scenario": "lifecycle",
+      "checks": [
+        {
+          "id": "L1",
+          "desc": "摇杆推动角色右移",
+          "expected": "x>360",
+          "actual": "426.00000000000034",
+          "pass": true
+        },
+        {
+          "id": "L2",
+          "desc": "摇杆方向进探针",
+          "expected": "dirX≈1",
+          "actual": "1",
+          "pass": true
+        },
+        {
+          "id": "L3",
+          "desc": "切后台暂停推进",
+          "expected": "tick 不变",
+          "actual": "before=34 after=34",
+          "pass": true
+        },
+        {
+          "id": "L4",
+          "desc": "切后台清空触摸（回来不会自己走）",
+          "expected": "joystickActive=false",
+          "actual": "false",
+          "pass": true
+        },
+        {
+          "id": "L5",
+          "desc": "paused 探针置真",
+          "expected": "true",
+          "actual": "true",
+          "pass": true
+        },
+        {
+          "id": "L6",
+          "desc": "回前台恢复推进",
+          "expected": "tick>",
+          "actual": "50",
+          "pass": true
+        },
+        {
+          "id": "L7",
+          "desc": "恢复后不残留位移",
+          "expected": "moveX=0",
+          "actual": "0",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "tickAtHide": 34,
+        "tickAfter": 50,
+        "xBeforeHide": 426.00000000000034
+      },
+      "wallMs": 97
+    },
+    {
+      "scenario": "controls",
+      "checks": [
+        {
+          "id": "R1",
+          "desc": "摇杆激活且方向为右",
+          "expected": "active=true,dir=(1,0)",
+          "actual": "active=true,dir=(1.00,0.00)",
+          "pass": true
+        },
+        {
+          "id": "R2",
+          "desc": "摇杆推满 strength=1",
+          "expected": "1",
+          "actual": "1",
+          "pass": true
+        },
+        {
+          "id": "R3",
+          "desc": "第二指不抢摇杆",
+          "expected": "touchId=1,活性不变",
+          "actual": "1/active=true",
+          "pass": true
+        },
+        {
+          "id": "R4",
+          "desc": "摇杆推进 220px/s（0.5s≈110px）",
+          "expected": "≈110",
+          "actual": "110.00",
+          "pass": true
+        },
+        {
+          "id": "R5",
+          "desc": "摇杆死区 8px 内不出方向",
+          "expected": "dirX=0",
+          "actual": "0",
+          "pass": true
+        },
+        {
+          "id": "R6",
+          "desc": "抬起结束摇杆",
+          "expected": "active=false",
+          "actual": "false",
+          "pass": true
+        },
+        {
+          "id": "R7",
+          "desc": "点击冲刺按钮产生冲刺意图",
+          "expected": "true",
+          "actual": "true",
+          "pass": true
+        },
+        {
+          "id": "R8",
+          "desc": "冲刺位移=120px",
+          "expected": "120",
+          "actual": "120.00",
+          "pass": true
+        },
+        {
+          "id": "R9",
+          "desc": "冲刺冷却=8s",
+          "expected": "8",
+          "actual": "7.800",
+          "pass": true
+        },
+        {
+          "id": "R10",
+          "desc": "冲刺期间无敌剩余>0",
+          "expected": ">0",
+          "actual": "0.100",
+          "pass": true
+        },
+        {
+          "id": "R11",
+          "desc": "冲刺结束状态复位",
+          "expected": "dashing=false",
+          "actual": "false",
+          "pass": true
+        },
+        {
+          "id": "R12",
+          "desc": "冷却期间冲刺不生效",
+          "expected": "位移=0",
+          "actual": "位移=0.000",
+          "pass": true
+        },
+        {
+          "id": "R13",
+          "desc": "冷却期间仍产生点击意图（由 player 拦截）",
+          "expected": "true",
+          "actual": "true",
+          "pass": true
+        },
+        {
+          "id": "R14",
+          "desc": "W 键向上移动",
+          "expected": "move=(0,-1)",
+          "actual": "(0,-1)",
+          "pass": true
+        },
+        {
+          "id": "R15",
+          "desc": "W+D 斜向归一化",
+          "expected": "≈0.707",
+          "actual": "0.707",
+          "pass": true
+        },
+        {
+          "id": "R16",
+          "desc": "松键停止",
+          "expected": "move=0,0",
+          "actual": "(0,0)",
+          "pass": true
+        },
+        {
+          "id": "R17",
+          "desc": "1170x2532 屏幕上冲刺按钮可命中",
+          "expected": "true",
+          "actual": "true",
+          "pass": true
+        }
+      ],
+      "obs": {
+        "dashDistance": 119.99999999999983,
+        "scale": 1.625,
+        "offsetY": 226
+      },
+      "wallMs": 86
+    },
+    {
+      "scenario": "death",
+      "checks": [
+        {
+          "id": "X1",
+          "desc": "压力场景下 HP 能归零",
+          "expected": "hp=0 且有时间点",
+          "actual": "hp=0 @6.833333333333333",
+          "pass": true
+        },
+        {
+          "id": "X2",
+          "desc": "HP=0 后应进入死亡/结算，不再推进战斗",
+          "expected": "tick 停止或切结算",
+          "actual": "tick +120, scene=combat, run=null",
+          "pass": false
+        },
+        {
+          "id": "X3",
+          "desc": "HP=0 后不应继续移动",
+          "expected": "位移=0",
+          "actual": "位移=340.0",
+          "pass": false
+        },
+        {
+          "id": "X4",
+          "desc": "HP=0 后不应继续开火",
+          "expected": "fired 不变",
+          "actual": "fired +3",
+          "pass": false
+        },
+        {
+          "id": "X5",
+          "desc": "存在 run_end 埋点",
+          "expected": "有 run_end",
+          "actual": "0 条",
+          "pass": false
+        }
+      ],
+      "obs": {
+        "zeroAtSec": 6.833333333333333,
+        "hp": 0,
+        "tickBefore": 410,
+        "tickAfter": 530,
+        "scene": "combat",
+        "run": null,
+        "events": [
+          {
+            "event": "boot",
+            "data": {
+              "screen": [
+                720,
+                1280
+              ],
+              "canvas": [
+                720,
+                1280
+              ],
+              "design": [
+                720,
+                1280
+              ]
+            }
+          }
+        ]
+      },
+      "wallMs": 111
+    }
+  ]
+}
