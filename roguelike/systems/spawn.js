@@ -28,7 +28,7 @@ function createSpawner(options) {
   function spawnOne() {
     if (combat.state.enemies.length >= config.maxAlive) return;
     let point = null;
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < config.retry; attempt++) {
       const distance = spawned === 0
         ? config.firstDistance
         : config.minDistance + Math.random() * (config.maxDistance - config.minDistance);

@@ -15,6 +15,8 @@ module.exports = {
   grid: {
     cellSize: 80
   },
+  // 浮点比较统一容差：方向归一化 / 距离换算
+  epsilon: 0.000001,
   player: {
     radius: 20 // px，data/characters.js 未给体型，占位
   },
@@ -60,6 +62,7 @@ module.exports = {
     firstDistance: 190, // px，第一只保证在射程内，便于 1 秒内击杀验收
     minDistance: 260,
     maxDistance: 380,
-    minPlayerDistance: 120 // px，夹到场地内后距玩家不足则重试
+    minPlayerDistance: 120, // px，夹到场地内后距玩家不足则重试
+    retry: 5 // 次，刷怪点重试上限
   }
 };

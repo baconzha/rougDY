@@ -44,6 +44,7 @@ const state = {
   exp: {
     gems: 0,
     collected: 0,
+    merged: 0,
     nearestX: null,
     nearestY: null
   },
@@ -61,18 +62,17 @@ const state = {
     maxedCards: [],
     cores: [],
     firstUpgradeAt: null,
+    elapsed: 0,
     cardCenters: []
   },
   stats: {
     dmgPct: 0,
     attackSpeedPct: 0,
     movePct: 0,
-    maxHpAdd: 0,
     pickupPct: 0,
     critRateAdd: 0,
     pierceAdd: 0,
     arcChainAdd: 0,
-    shieldAdd: 0,
     shieldRegenDelay: 0,
     hpRegenPerSec: 0,
     slowChance: 0,
@@ -82,8 +82,7 @@ const state = {
     arcRadiusPct: 0,
     explosiveChance: 0,
     explosiveRadius: 0,
-    explosiveDmgPct: 0,
-    weaponLevel: 0
+    explosiveDmgPct: 0
   },
   // 实体坐标快照：供 ui/ 只读渲染，对象池复用，不暴露控制方法
   entities: {

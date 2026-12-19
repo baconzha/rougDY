@@ -48,7 +48,7 @@ function createPlayer(options) {
     let dirX = moveX;
     let dirY = moveY;
     const length = Math.sqrt(dirX * dirX + dirY * dirY);
-    if (length < 0.000001) {
+    if (length < tuning.epsilon) {
       // 没在移动时沿用上次移动方向（与瞄准解耦）
       dirX = state.facingX;
       dirY = state.facingY;
@@ -117,7 +117,7 @@ function createPlayer(options) {
       state.x += state.dashDirX * step;
       state.y += state.dashDirY * step;
       state.dashLeft -= step;
-      if (state.dashLeft <= 0.0001) {
+      if (state.dashLeft <= tuning.epsilon) {
         state.dashLeft = 0;
         state.dashing = false;
       }

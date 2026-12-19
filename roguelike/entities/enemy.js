@@ -61,7 +61,7 @@ function createEnemy() {
     const dx = targetX - state.x;
     const dy = targetY - state.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    if (distance > 0.0001) {
+    if (distance > tuning.epsilon) {
       state.facingX = dx / distance;
       state.facingY = dy / distance;
     }

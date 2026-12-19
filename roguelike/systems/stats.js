@@ -7,12 +7,10 @@ const NUMERIC_KEYS = [
   'dmgPct',
   'attackSpeedPct',
   'movePct',
-  'maxHpAdd',
   'pickupPct',
   'critRateAdd',
   'pierceAdd',
   'arcChainAdd',
-  'shieldAdd',
   'hpRegenPerSec',
   'slowChance',
   'slowPct',
@@ -31,7 +29,6 @@ function createStats() {
   const values = {};
   for (let i = 0; i < NUMERIC_KEYS.length; i++) values[NUMERIC_KEYS[i]] = 0;
   values.shieldRegenDelay = 0;
-  values.weaponLevel = 0;
 
   // 只接受数值键，apply 里出现函数 / 字符串一律忽略（数据表契约）
   function add(apply) {

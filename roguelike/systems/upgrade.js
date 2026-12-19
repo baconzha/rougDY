@@ -37,6 +37,7 @@ function createUpgrade(options) {
     cores: [],
     gems: [],
     gemsCollected: 0,
+    gemsMerged: 0,
     firstUpgradeAt: null,
     elapsed: 0,
     version: 0,
@@ -148,11 +149,30 @@ function createUpgrade(options) {
   }
 
   function dropExp(x, y, value) {
+    const amount = typeof value === 'number' ? value : 1;
     const gem = gemPool.acquire();
-    if (!gem) return; // 池满：跳过掉落，不崩溃
+    if (!gem) {
+      // 池满（同屏宝石上限）：并入最近一颗，经验不丢也不无限堆积
+      let nearest = null;
+      let nearestSq = Infinity;
+      for (let i = 0; i < state.gems.length; i++) {
+        const dx = state.gems[i].x - x;
+        const dy = state.gems[i].y - y;
+        const sq = dx * dx + dy * dy;
+        if (sq < nearestSq) {
+          nearestSq = sq;
+          nearest = state.gems[i];
+        }
+      }
+      if (nearest) {
+        nearest.value += amount;
+        state.gemsMerged += 1;
+      }
+      return;
+    }
     gem.x = x;
     gem.y = y;
-    gem.value = typeof value === 'number' ? value : 1;
+    gem.value = amount;
     state.gems.push(gem);
   }
 
@@ -168,7 +188,7 @@ function createUpgrade(options) {
       const gem = list[i];
       let dx = playerState.x - gem.x;
       let dy = playerState.y - gem.y;
-      let distance = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+      let distance = Math.sqrt(dx * dx + dy * dy) || tuning.epsilon;
 
       if (distance <= radius) {
         const step = Math.min(tuning.exp.attractSpeed * dt, distance);
@@ -193,7 +213,6 @@ function createUpgrade(options) {
     const weapon = tables.weapon(weaponId);
     if (!weapon || !weapon.levelGain) return;
     const gain = weapon.levelGain;
-    stats.values.weaponLevel += amount;
     stats.add({
       dmgPct: gain.dmgPctPerLevel * amount,
       attackSpeedPct: gain.attackSpeedPctPerLevel * amount
