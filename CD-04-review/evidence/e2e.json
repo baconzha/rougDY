@@ -1,0 +1,229 @@
+[
+  {
+    "id": "E01",
+    "name": "真实数值启动：Lv1 / 8 经验 / 未弹窗 / cardCenters 为空 / 无宝石",
+    "pass": true,
+    "evidence": {
+      "scene": "combat",
+      "playerPos": [
+        360,
+        640
+      ],
+      "expToNext": 8,
+      "level": 1,
+      "active": false,
+      "cardCenters": 0,
+      "nearestGem": [
+        null,
+        null
+      ],
+      "drawCalls": 83
+    }
+  },
+  {
+    "id": "E02",
+    "name": "真实数值下自动战斗击杀→掉宝石→按探针 nearest 坐标寻路拾取→首次升级弹窗",
+    "pass": true,
+    "evidence": {
+      "framesToFirstGem": 53,
+      "framesToFirstLevel": 973,
+      "secondsToFirstUpgrade": 16.22,
+      "firstUpgradeAt": 16.20000000000036,
+      "level": 2,
+      "exp": 0,
+      "expToNext": 13,
+      "totalExp": 8,
+      "collected": 8,
+      "maxGemsAlive": 1,
+      "offered": [
+        "power",
+        "move",
+        "core_pulse"
+      ],
+      "rarities": [
+        "common",
+        "common",
+        "epic"
+      ],
+      "sceneCardCenters": 3
+    }
+  },
+  {
+    "id": "E03",
+    "name": "加速触发：一次拾取即弹三选一，offered 3 张且 cardCenters 3 个",
+    "pass": true,
+    "evidence": {
+      "framesToPanel": 77,
+      "offered": [
+        "weapon_pulse",
+        "rapid",
+        "hp"
+      ],
+      "rarities": [
+        "common",
+        "common",
+        "common"
+      ],
+      "cardCenters": [
+        [
+          360,
+          540
+        ],
+        [
+          360,
+          750
+        ],
+        [
+          360,
+          960
+        ]
+      ],
+      "level": 2,
+      "exp": 4
+    }
+  },
+  {
+    "id": "E04",
+    "name": "三选一期间 30 帧：tick / 击杀 / 宝石 / 玩家坐标 / 敌人全冻结，渲染仍在跑",
+    "pass": true,
+    "evidence": {
+      "before": {
+        "tick": 1049,
+        "kills": 1,
+        "gems": 0,
+        "collected": 1,
+        "player": [
+          422.2253967444158,
+          702.2253967444158
+        ],
+        "hp": 100,
+        "enemies": 2,
+        "joystick": false,
+        "dashCd": 0
+      },
+      "after": {
+        "tick": 1049,
+        "kills": 1,
+        "gems": 0,
+        "collected": 1,
+        "player": [
+          422.2253967444158,
+          702.2253967444158
+        ],
+        "hp": 100,
+        "enemies": 2,
+        "joystick": false,
+        "dashCd": 0
+      },
+      "drawCallsDuringPanel": 3540
+    }
+  },
+  {
+    "id": "E05",
+    "name": "面板内点空白不选卡、不激活摇杆",
+    "pass": true,
+    "evidence": {
+      "active": true,
+      "joystick": false
+    }
+  },
+  {
+    "id": "E06",
+    "name": "面板内点冲刺键不会被记录为冲刺请求（dashCd 仍 0）",
+    "pass": true,
+    "evidence": {
+      "dashCd": 0,
+      "active": true
+    }
+  },
+  {
+    "id": "E07",
+    "name": "点第 1 张卡生效：面板关闭后等级/统计同步（加速配置下连锁 5 层）",
+    "pass": true,
+    "evidence": {
+      "taps": 5,
+      "finalLevel": 6,
+      "active": false,
+      "lastChoice": {
+        "id": "power",
+        "name": "火力校准",
+        "rarity": "common",
+        "level": 2
+      },
+      "stats": {
+        "dmgPct": 0.44999999999999996,
+        "fireRatePct": 0,
+        "critChance": 0,
+        "pierce": 0,
+        "projectiles": 0,
+        "moveSpeedPct": 0,
+        "maxHpAdd": 0,
+        "pickupRadiusPct": 0,
+        "regenPerSec": 0.5,
+        "shieldAdd": 15,
+        "frostChance": 0,
+        "explosiveChance": 0,
+        "weaponLevel": 1
+      },
+      "playerMaxHp": 100,
+      "shieldMax": 15
+    }
+  },
+  {
+    "id": "E08",
+    "name": "探针同步缺陷：choose 后未 syncProbe，连锁弹窗期间 RG 仍显示上一等级/上一 offer",
+    "pass": true,
+    "evidence": {
+      "panels": 5,
+      "stalePanels": 4,
+      "sample": {
+        "tap1Before": {
+          "probeLevel": 2,
+          "probeOffered": [
+            "weapon_pulse",
+            "rapid",
+            "hp"
+          ],
+          "probeActive": true
+        },
+        "tap1After": [
+          "weapon_pulse",
+          "rapid",
+          "hp"
+        ],
+        "tap1AfterLevel": 2,
+        "finalLevel": 6
+      }
+    }
+  },
+  {
+    "id": "E09",
+    "name": "选卡后世界恢复：单帧只推进 1 tick（无补帧）、玩家不瞬移、cardCenters 清空",
+    "pass": true,
+    "evidence": {
+      "tickBefore": 1050,
+      "tickAfter": 1051,
+      "posBefore": [
+        422.2253967444158,
+        702.2253967444158
+      ],
+      "posAfter": [
+        422.2253967444158,
+        702.2253967444158
+      ],
+      "dashCd": 0,
+      "joystickActive": false,
+      "cardCenters": 0
+    }
+  },
+  {
+    "id": "E10",
+    "name": "整轮仿真无未捕获 JS 异常（渲染桩记录 draw 调用）",
+    "pass": true,
+    "evidence": {
+      "errors": [],
+      "totalFrames": 120,
+      "drawCalls": 99945
+    }
+  }
+]

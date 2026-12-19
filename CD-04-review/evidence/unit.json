@@ -1,0 +1,586 @@
+[
+  {
+    "id": "P01",
+    "name": "卡池总数 18 且 id 唯一、稀有度 6/6/6",
+    "pass": true,
+    "evidence": {
+      "total": 18,
+      "byRarity": {
+        "common": 6,
+        "rare": 6,
+        "epic": 6
+      },
+      "duplicateIds": 0,
+      "offerCount": 3
+    }
+  },
+  {
+    "id": "P02",
+    "name": "曲线 expToNext = 8 + 5×(level-1)，无漂移",
+    "pass": true,
+    "evidence": {
+      "levels": "1:8 2:13 3:18 4:23 5:28 6:33 7:38 8:43 9:48 10:53"
+    }
+  },
+  {
+    "id": "P03",
+    "name": "升级只扣除当前阈值，溢出经验保留到下一级",
+    "pass": true,
+    "evidence": {
+      "level": 2,
+      "exp": 12,
+      "expToNext": 13
+    }
+  },
+  {
+    "id": "P04",
+    "name": "选卡后剩余经验立即续升一级并再次弹卡",
+    "pass": true,
+    "evidence": {
+      "firstLevel": 2,
+      "afterChooseLevel": 3,
+      "exp": 5,
+      "active": true
+    }
+  },
+  {
+    "id": "P05",
+    "name": "active 时 update 不拾取宝石、经验不增长",
+    "pass": true,
+    "evidence": {
+      "before": {
+        "gems": 0,
+        "exp": 0,
+        "active": true
+      },
+      "gemsAfter": 1,
+      "expAfter": 0
+    }
+  },
+  {
+    "id": "P06",
+    "name": "连续 5 次无稀有，第 6 次 offer 强制稀有以上，随后计数清零",
+    "pass": true,
+    "evidence": [
+      {
+        "draw": 1,
+        "high": 0,
+        "pity": 1
+      },
+      {
+        "draw": 2,
+        "high": 0,
+        "pity": 2
+      },
+      {
+        "draw": 3,
+        "high": 0,
+        "pity": 3
+      },
+      {
+        "draw": 4,
+        "high": 0,
+        "pity": 4
+      },
+      {
+        "draw": 5,
+        "high": 0,
+        "pity": 5
+      },
+      {
+        "draw": 6,
+        "high": 1,
+        "pity": 0
+      },
+      {
+        "draw": 7,
+        "high": 0,
+        "pity": 1
+      },
+      {
+        "draw": 8,
+        "high": 0,
+        "pity": 2
+      }
+    ]
+  },
+  {
+    "id": "P07",
+    "name": "稀有度权重 70/25/5 抽样（3000 offer，关闭保底与武器保底）",
+    "pass": true,
+    "evidence": {
+      "total": 9000,
+      "pct": {
+        "common": 0.709,
+        "rare": 0.242,
+        "epic": 0.049
+      }
+    }
+  },
+  {
+    "id": "P08",
+    "name": "满层卡（move 3/3）不再进入 offer",
+    "pass": true,
+    "evidence": {
+      "draws": 300,
+      "moveOffered": 0,
+      "maxed": []
+    }
+  },
+  {
+    "id": "P09",
+    "name": "卡池全满时 openOffer 不弹窗、经验继续结算且不卡死",
+    "pass": true,
+    "evidence": {
+      "levelFrom": 1,
+      "levelTo": 19,
+      "expLeft": 91,
+      "active": false
+    }
+  },
+  {
+    "id": "P10",
+    "name": "武器卡按 requireWeapon=pulse 过滤，且每个 offer 至少 1 张相关卡",
+    "pass": true,
+    "evidence": {
+      "draws": 300,
+      "forbiddenLeak": 0,
+      "offersWithoutRelated": 0,
+      "maxed": []
+    }
+  },
+  {
+    "id": "P11",
+    "name": "weaponId=scatter 时只出散射相关武器卡",
+    "pass": true,
+    "evidence": {
+      "seen": [
+        "move",
+        "hp",
+        "weapon_scatter",
+        "rapid",
+        "power",
+        "core_scatter",
+        "pierce",
+        "magnet",
+        "crit",
+        "regen",
+        "shield",
+        "explosive",
+        "frost",
+        "multishot"
+      ]
+    }
+  },
+  {
+    "id": "P12",
+    "name": "未激活/越界选择返回 false 且不改变状态",
+    "pass": true,
+    "evidence": {
+      "inactiveChoose": false,
+      "validChoose": true,
+      "outOfRange": false,
+      "levelAfter": 2
+    }
+  },
+  {
+    "id": "P13",
+    "name": "18 张卡逐张 apply 生效（数值/加血/护盾/进化核心/层数）",
+    "pass": true,
+    "evidence": {
+      "total": 18,
+      "failed": 0,
+      "failedIds": [],
+      "sample": [
+        {
+          "id": "power",
+          "ok": true,
+          "detail": {
+            "dmgPct": 0.15,
+            "levels": 1,
+            "lastChoice": {
+              "id": "power",
+              "name": "火力校准",
+              "rarity": "common",
+              "level": 1
+            },
+            "active": false
+          }
+        },
+        {
+          "id": "rapid",
+          "ok": true,
+          "detail": {
+            "fireRatePct": 0.12,
+            "levels": 1,
+            "lastChoice": {
+              "id": "rapid",
+              "name": "射速超频",
+              "rarity": "common",
+              "level": 1
+            },
+            "active": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "P14",
+    "name": "stats 死数值：weaponLevel / maxHpAdd / shieldAdd 只累加、无运行时消费方",
+    "pass": true,
+    "evidence": {
+      "unusedInRuntime": [
+        "maxHpAdd",
+        "shieldAdd",
+        "weaponLevel"
+      ],
+      "weaponLevelMeaning": "武器升级卡的 weaponLevel 只累加，未被战斗读取；仅 dmgPct 实际生效",
+      "maxHpAddMeaning": "hp 卡同时写 stats.maxHpAdd 与 player.maxHp，stats 侧无人读取（潜在双计风险）",
+      "shieldAddMeaning": "shield 卡同时写 stats.shieldAdd 与 player.shieldMax，stats 侧无人读取"
+    }
+  },
+  {
+    "id": "P15",
+    "name": "offer 不重复且不超过 3 张",
+    "pass": true,
+    "evidence": {
+      "draws": 500,
+      "dupOffers": 0,
+      "overCount": 0
+    }
+  },
+  {
+    "id": "P16",
+    "name": "拾取半径 80，磁力卡 +25% 后 95px 宝石可吸附拾取",
+    "pass": true,
+    "evidence": {
+      "noMagnet": {
+        "collected": 0,
+        "radius": 80
+      },
+      "withMagnet": {
+        "collected": 1,
+        "radius": 100
+      }
+    }
+  },
+  {
+    "id": "P17",
+    "name": "敌人死亡经由 onKill 在尸体坐标落 1 颗宝石",
+    "pass": true,
+    "evidence": {
+      "kills": 1,
+      "gems": [
+        {
+          "x": 457.24999999999994,
+          "y": 640,
+          "value": 1
+        }
+      ],
+      "gemValue": 1
+    }
+  },
+  {
+    "id": "P18",
+    "name": "火力校准（+15%）后实战单发伤害从 12 提升",
+    "pass": true,
+    "evidence": {
+      "baseDamage": 12,
+      "buffedDamage": 14,
+      "dmgPct": 0.15
+    }
+  },
+  {
+    "id": "L1",
+    "name": "弹道 546：射程 520 + 出生偏移 26 = 546，超出索敌射程的 545px 敌人仍被命中",
+    "pass": true,
+    "evidence": {
+      "range": 520,
+      "spawnOffset": 26,
+      "effectiveReach": 546,
+      "maxBulletX": 846,
+      "playerCenterX": 360,
+      "farEnemyDistance": 545,
+      "farEnemyHp": 8,
+      "nearEnemyHp": 8
+    }
+  },
+  {
+    "id": "L2",
+    "name": "死亡帧接触伤害：本帧被击杀的敌人仍在 updateEnemies 内对玩家造成 8 点伤害",
+    "pass": true,
+    "evidence": {
+      "playerHpAfter": 92,
+      "hits": [
+        {
+          "amount": 8,
+          "deadEnemiesAtHit": 1,
+          "accepted": true,
+          "hpAfter": 92
+        }
+      ],
+      "kills": 1,
+      "order": "updateBullets(击杀) -> updateEnemies(含死亡敌人) -> removeDeadEnemies"
+    }
+  },
+  {
+    "id": "L3",
+    "name": "damageDealt 计溢出：1 HP 敌人吃了 12 点单发，统计记满 12（溢出 11）",
+    "pass": true,
+    "evidence": {
+      "enemyHp": 1,
+      "damageDealt": 12,
+      "overkill": 11,
+      "bulletDamage": 12
+    }
+  },
+  {
+    "id": "L4",
+    "name": "魔法数仍有残留（逻辑/占位 UI 中的裸数字）",
+    "pass": true,
+    "evidence": {
+      "totalNumericLiteralsExclTuning": 160,
+      "byFile": "core/app.js=0 core/combat_scene.js=95 core/levelup_scene.js=55 entities/player.js=3 entities/enemy.js=2 systems/combat.js=2 systems/spawn.js=3",
+      "samples": [
+        {
+          "file": "core/combat_scene.js",
+          "numericLiterals": 95,
+          "samples": [
+            "8: ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';",
+            "11: for (let x = 0; x <= w; x += 80) {",
+            "15: for (let y = 0; y <= h; y += 80) {",
+            "23: ctx.fillStyle = 'rgba(5, 3, 15, 0.75)';"
+          ]
+        },
+        {
+          "file": "core/levelup_scene.js",
+          "numericLiterals": 55,
+          "samples": [
+            "6: const CARD_WIDTH = 600;",
+            "7: const CARD_HEIGHT = 180;",
+            "8: const CARD_GAP = 30;",
+            "9: const CARD_TOP = 450;"
+          ]
+        },
+        {
+          "file": "entities/player.js",
+          "numericLiterals": 3,
+          "samples": [
+            "46: if (length < 0.000001) {",
+            "74: state.hurtFlash = 0.15;",
+            "115: if (state.dashLeft <= 0.0001) {"
+          ]
+        },
+        {
+          "file": "entities/enemy.js",
+          "numericLiterals": 2,
+          "samples": [
+            "42: if (distance > 0.0001) {",
+            "65: state.hitFlash = 0.12;"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "L5",
+    "name": "探针坐标：仅 nearest 宝石坐标，缺敌坐标/宝石列表；cardCenters 仅在激活时非空",
+    "pass": true,
+    "evidence": {
+      "topLevel": [
+        "version",
+        "scene",
+        "tick",
+        "fps",
+        "paused",
+        "run",
+        "player",
+        "combat",
+        "exp",
+        "upgrade",
+        "stats",
+        "input",
+        "lastEvents",
+        "ads",
+        "save"
+      ],
+      "combatKeys": [
+        "spawned",
+        "aliveEnemies",
+        "kills",
+        "bullets",
+        "bulletsFired",
+        "damageDealt",
+        "damageNumbers",
+        "damageNumbersPeak",
+        "lastDamage",
+        "lastCrit",
+        "firstKillAt",
+        "nearestDistance"
+      ],
+      "expKeys": [
+        "gems",
+        "collected",
+        "nearestX",
+        "nearestY"
+      ],
+      "upgradeKeys": [
+        "active",
+        "level",
+        "exp",
+        "expToNext",
+        "totalExp",
+        "draws",
+        "pityCounter",
+        "offered",
+        "offeredRarities",
+        "lastChoice",
+        "maxedCards",
+        "cores",
+        "firstUpgradeAt",
+        "cardCenters"
+      ]
+    }
+  },
+  {
+    "id": "P19",
+    "name": "move 实际点满 3 次后移出卡池，maxed 仅记 1 次",
+    "pass": true,
+    "evidence": {
+      "levels": 3,
+      "offeredAfter": 0,
+      "maxedCount": 1,
+      "maxed": [
+        "move"
+      ]
+    }
+  },
+  {
+    "id": "P20",
+    "name": "保底不变量成立：出稀有即清零，否则按 offer +1（800 次）",
+    "pass": true,
+    "evidence": {
+      "draws": 800,
+      "violations": 0,
+      "samples": []
+    }
+  },
+  {
+    "id": "P21",
+    "name": "仅剩 2 张卡时 offer 降级为 2 张且选卡正常生效",
+    "pass": true,
+    "evidence": {
+      "offered": [
+        "power",
+        "rapid"
+      ],
+      "offeredLen": 2,
+      "statsAfter": {
+        "dmgPct": 0.15,
+        "fireRatePct": 0,
+        "critChance": 0,
+        "pierce": 0,
+        "projectiles": 0,
+        "moveSpeedPct": 0,
+        "maxHpAdd": 0,
+        "pickupRadiusPct": 0,
+        "regenPerSec": 0,
+        "shieldAdd": 0,
+        "frostChance": 0,
+        "explosiveChance": 0,
+        "weaponLevel": 0
+      },
+      "active": false
+    }
+  },
+  {
+    "id": "P22",
+    "name": "占位面板命中区：3 张卡中心/边缘命中，间隙与卡外返回 -1",
+    "pass": true,
+    "evidence": {
+      "centers": [
+        [
+          360,
+          540
+        ],
+        [
+          360,
+          750
+        ],
+        [
+          360,
+          960
+        ]
+      ],
+      "rows": [
+        {
+          "name": "card1",
+          "hit": 0,
+          "want": 0
+        },
+        {
+          "name": "card2",
+          "hit": 1,
+          "want": 1
+        },
+        {
+          "name": "card3",
+          "hit": 2,
+          "want": 2
+        },
+        {
+          "name": "card1-top-edge",
+          "hit": 0,
+          "want": 0
+        },
+        {
+          "name": "card3-bottom-edge",
+          "hit": 2,
+          "want": 2
+        },
+        {
+          "name": "gap",
+          "hit": -1,
+          "want": -1
+        },
+        {
+          "name": "left-outside",
+          "hit": -1,
+          "want": -1
+        },
+        {
+          "name": "below-list",
+          "hit": -1,
+          "want": -1
+        }
+      ],
+      "failed": []
+    }
+  },
+  {
+    "id": "P23",
+    "name": "1080×2340 画布：逻辑坐标→client→逻辑往返误差 < 0.01，且点中第 3 张",
+    "pass": true,
+    "evidence": {
+      "viewport": {
+        "canvasWidth": 1080,
+        "canvasHeight": 2340,
+        "width": 720,
+        "height": 1280,
+        "scale": 1.5,
+        "offsetX": 0,
+        "offsetY": 210
+      },
+      "client": {
+        "x": 540,
+        "y": 1650
+      },
+      "logical": {
+        "x": 360,
+        "y": 960
+      },
+      "hit": 2
+    }
+  }
+]
