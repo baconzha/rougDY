@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-19",
-  "task": "AD-02",
+  "task": "AD-02 / AD-03",
   "owner": "A1 角色场景",
   "coordinate": "逻辑像素 720×1280，锚点底部中心，透明边距 2px",
   "atlases": [
@@ -14,6 +14,18 @@
         168
       ],
       "category": "character",
+      "anchor": "bottom_center",
+      "margin": 2
+    },
+    {
+      "name": "atlas_enemy_01",
+      "image": "sprites/atlas_enemy_01.png",
+      "json": "sprites/atlas_enemy_01.json",
+      "size": [
+        400,
+        196
+      ],
+      "category": "enemy",
       "anchor": "bottom_center",
       "margin": 2
     }
@@ -306,6 +318,174 @@
         53.8,
         48.6
       ]
+    },
+    "enemy_crawler_walk_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        2,
+        2,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_crawler_walk_01": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        38,
+        2,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_skimmer_fly_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        74,
+        2,
+        40,
+        32
+      ],
+      "size": [
+        40,
+        32
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_skimmer_fly_01": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        118,
+        2,
+        40,
+        32
+      ],
+      "size": [
+        40,
+        32
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_heavy_walk_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        2,
+        38,
+        56,
+        56
+      ],
+      "size": [
+        56,
+        56
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_heavy_walk_01": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        62,
+        38,
+        56,
+        56
+      ],
+      "size": [
+        56,
+        56
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_turret_idle_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        122,
+        38,
+        48,
+        56
+      ],
+      "size": [
+        48,
+        56
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_turret_fire_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        174,
+        38,
+        48,
+        56
+      ],
+      "size": [
+        48,
+        56
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_elite_idle_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        2,
+        98,
+        96,
+        96
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_elite_charge_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        102,
+        98,
+        96,
+        96
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_elite_dash_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        202,
+        98,
+        96,
+        96
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "anchor": "bottom_center"
+    },
+    "enemy_elite_hit_00": {
+      "atlas": "atlas_enemy_01",
+      "frame": [
+        302,
+        98,
+        96,
+        96
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "anchor": "bottom_center"
     }
   }
 }
