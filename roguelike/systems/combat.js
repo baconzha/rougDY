@@ -2,10 +2,13 @@
 
 const tuning = require('../core/tuning');
 const tables = require('../core/tables');
+const screen = require('../core/screen');
+const createPool = require('../core/pool').createPool;
+const createGrid = require('../core/grid').createGrid;
 const createEnemy = require('../entities/enemy').createEnemy;
 
 // 战斗编排：自动索敌开火、子弹命中、暴击/穿透/分裂、冻结与爆炸、敌人追击与接触伤害
-// 武器/敌人/角色数值来自 data/*.js，只读
+// 实体全部走对象池；碰撞用 80px 空间网格，查询结果写复用数组，运行期不新建对象
 
 function createCombat(options) {
   const player = options.player;
@@ -17,6 +20,27 @@ function createCombat(options) {
   const attack = weapon.attack;
   const muzzleDistance = player.state.radius + tuning.projectile.muzzleOffset;
   const bulletLife = (attack.range - muzzleDistance) / tuning.projectile.speed;
+
+  const enemyPool = createPool('enemies', tuning.pool.enemies, createEnemy);
+  const bulletPool = createPool('bullets', tuning.pool.bullets, function () {
+    return {
+      x: 0, y: 0, dirX: 0, dirY: 0, speed: 0, radius: 0,
+      damage: 0, pierceLeft: 0, hitIds: [], life: 0
+    };
+  });
+  const numberPool = createPool('damageNumbers', tuning.pool.damageNumbers, function () {
+    return { x: 0, y: 0, value: 0, crit: false, life: 0 };
+  });
+
+  const grid = createGrid({
+    cellSize: tuning.grid.cellSize,
+    width: options.width || screen.DESIGN_WIDTH,
+    height: options.height || screen.DESIGN_HEIGHT,
+    maxEntityRadius: tables.maxEnemyRadius
+  });
+
+  const bulletQuery = [];
+  const areaQuery = [];
 
   const state = {
     enemies: [],
@@ -32,7 +56,13 @@ function createCombat(options) {
     lastCrit: false,
     firstKillAt: null,
     bulletRange: Math.round(muzzleDistance + bulletLife * tuning.projectile.speed),
-    weaponRange: attack.range
+    weaponRange: attack.range,
+    pools: {
+      enemies: enemyPool.stats,
+      bullets: bulletPool.stats,
+      damageNumbers: numberPool.stats
+    },
+    grid: grid.stats
   };
 
   let elapsed = 0;
@@ -42,14 +72,16 @@ function createCombat(options) {
     return stats.values[key] || 0;
   }
 
+  // 池满时返回 null：跳过本次生成，不影响后续逻辑
   function spawnEnemy(x, y, type) {
-    const enemy = createEnemy({ x: x, y: y, type: type });
+    const enemy = enemyPool.acquire();
+    if (!enemy) return null;
+    enemy.reset(x, y, type);
     state.enemies.push(enemy);
     state.spawned += 1;
     return enemy;
   }
 
-  // 自动索敌：射程内最近的敌人
   function nearestEnemy(range) {
     const px = player.state.x;
     const py = player.state.y;
@@ -76,22 +108,23 @@ function createCombat(options) {
     return Math.sqrt(dx * dx + dy * dy);
   }
 
-  // 伤害数字最多 30 个：FIFO 复用最旧对象（主策确认口径）
+  // 伤害数字最多 30 个：FIFO 复用池对象
   function addDamageNumber(x, y, value, crit) {
-    const list = state.damageNumbers;
-    let number = null;
-    if (list.length >= tuning.combat.damageNumber.cap) {
-      number = list.shift();
-    } else {
-      number = {};
+    const cap = tuning.combat.damageNumber.cap;
+    while (state.damageNumbers.length >= cap) {
+      numberPool.release(state.damageNumbers.shift());
     }
+    const number = numberPool.acquire();
+    if (!number) return;
     number.x = x;
     number.y = y;
     number.value = value;
     number.crit = crit;
     number.life = tuning.combat.damageNumber.life;
-    list.push(number);
-    if (list.length > state.damageNumbersPeak) state.damageNumbersPeak = list.length;
+    state.damageNumbers.push(number);
+    if (state.damageNumbers.length > state.damageNumbersPeak) {
+      state.damageNumbersPeak = state.damageNumbers.length;
+    }
   }
 
   function fire(target) {
@@ -100,24 +133,27 @@ function createCombat(options) {
     const count = attack.count + Math.round(valueOf('projectileAdd'));
     const offsetStart = (count - 1) / 2;
     const step = tuning.projectile.multishotSpread;
+    let created = 0;
     for (let i = 0; i < count; i++) {
+      const bullet = bulletPool.acquire();
+      if (!bullet) break; // 池满：本次剩余子弹丢弃，不崩溃
       const angle = baseAngle + (i - offsetStart) * step;
       const dirX = Math.cos(angle);
       const dirY = Math.sin(angle);
-      state.bullets.push({
-        x: playerState.x + dirX * muzzleDistance,
-        y: playerState.y + dirY * muzzleDistance,
-        dirX: dirX,
-        dirY: dirY,
-        speed: tuning.projectile.speed,
-        radius: tuning.projectile.radius,
-        damage: attack.damage,
-        pierceLeft: attack.pierce + Math.round(valueOf('pierceAdd')),
-        hitIds: [],
-        life: bulletLife
-      });
+      bullet.x = playerState.x + dirX * muzzleDistance;
+      bullet.y = playerState.y + dirY * muzzleDistance;
+      bullet.dirX = dirX;
+      bullet.dirY = dirY;
+      bullet.speed = tuning.projectile.speed;
+      bullet.radius = tuning.projectile.radius;
+      bullet.damage = attack.damage;
+      bullet.pierceLeft = attack.pierce + Math.round(valueOf('pierceAdd'));
+      bullet.hitIds.length = 0;
+      bullet.life = bulletLife;
+      state.bullets.push(bullet);
+      created += 1;
     }
-    state.bulletsFired += count;
+    state.bulletsFired += created;
   }
 
   function damageEnemy(enemy, amount) {
@@ -130,13 +166,10 @@ function createCombat(options) {
   function explode(enemy, hitDamage) {
     const radius = valueOf('explosiveRadius');
     const damage = Math.round(hitDamage * valueOf('explosiveDmgPct'));
-    const list = state.enemies;
-    for (let i = 0; i < list.length; i++) {
-      const other = list[i];
+    const count = grid.queryCircle(enemy.state.x, enemy.state.y, radius, areaQuery);
+    for (let i = 0; i < count; i++) {
+      const other = areaQuery[i];
       if (other === enemy || other.state.dead) continue;
-      const dx = other.state.x - enemy.state.x;
-      const dy = other.state.y - enemy.state.y;
-      if (dx * dx + dy * dy > radius * radius) continue;
       damageEnemy(other, damage);
       addDamageNumber(other.state.x, other.state.y - other.state.radius, damage, false);
     }
@@ -168,14 +201,11 @@ function createCombat(options) {
       bullet.life -= dt;
 
       let consumed = false;
-      for (let j = 0; j < state.enemies.length; j++) {
-        const enemy = state.enemies[j];
+      const count = grid.queryCircle(bullet.x, bullet.y, bullet.radius, bulletQuery);
+      for (let j = 0; j < count; j++) {
+        const enemy = bulletQuery[j];
         if (enemy.state.dead) continue;
         if (bullet.hitIds.indexOf(enemy.state.id) >= 0) continue;
-        const dx = enemy.state.x - bullet.x;
-        const dy = enemy.state.y - bullet.y;
-        const reach = enemy.state.radius + bullet.radius;
-        if (dx * dx + dy * dy > reach * reach) continue;
 
         applyHit(enemy, bullet);
         bullet.hitIds.push(enemy.state.id);
@@ -187,7 +217,10 @@ function createCombat(options) {
         }
       }
 
-      if (consumed || bullet.life <= 0) list.splice(i, 1);
+      if (consumed || bullet.life <= 0) {
+        bulletPool.release(bullet);
+        list.splice(i, 1);
+      }
     }
   }
 
@@ -200,24 +233,37 @@ function createCombat(options) {
       state.kills += 1;
       if (state.firstKillAt === null) state.firstKillAt = elapsed;
       if (onKill) onKill(enemy.state.x, enemy.state.y, enemy.state.exp);
+      enemyPool.release(enemy);
     }
   }
 
   function updateEnemies(dt) {
     const list = state.enemies;
     const playerState = player.state;
+
     for (let i = 0; i < list.length; i++) {
       const enemy = list[i];
       if (enemy.state.dead) continue; // 死亡当帧不再移动/造成接触伤害
       enemy.update(dt, playerState.x, playerState.y, playerState.radius);
+    }
 
-      const dx = enemy.state.x - playerState.x;
-      const dy = enemy.state.y - playerState.y;
-      const contactDistance = enemy.state.radius + playerState.radius + tuning.combat.contactPadding;
-      if (dx * dx + dy * dy <= contactDistance * contactDistance) {
-        // 无敌帧内 takeDamage 返回 false，不会连续掉血
-        player.takeDamage(enemy.state.contactDamage);
-      }
+    // 移动后重建网格，子弹与接触判定都用最新位置
+    grid.clear();
+    for (let i = 0; i < list.length; i++) {
+      if (!list[i].state.dead) grid.insert(list[i]);
+    }
+
+    const near = grid.queryCircle(
+      playerState.x,
+      playerState.y,
+      playerState.radius + tuning.combat.contactPadding,
+      areaQuery
+    );
+    for (let i = 0; i < near; i++) {
+      const enemy = areaQuery[i];
+      if (enemy.state.dead) continue;
+      // 无敌帧内 takeDamage 返回 false，不会连续掉血
+      player.takeDamage(enemy.state.contactDamage);
     }
   }
 
@@ -239,15 +285,18 @@ function createCombat(options) {
       const number = list[i];
       number.life -= dt;
       number.y -= tuning.combat.damageNumber.riseSpeed * dt;
-      if (number.life <= 0) list.splice(i, 1);
+      if (number.life <= 0) {
+        numberPool.release(number);
+        list.splice(i, 1);
+      }
     }
   }
 
   function update(dt) {
     elapsed += dt;
+    updateEnemies(dt);
     updateWeapon(dt);
     updateBullets(dt);
-    updateEnemies(dt);
     updateDamageNumbers(dt);
     removeDeadEnemies();
   }

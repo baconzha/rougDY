@@ -187,14 +187,25 @@ function drawHud(ctx, w, h, state, world, alpha) {
     '   伤害 ' + combat.lastDamage,
     w / 2, 240
   );
+  ctx.fillText(
+    '池 怪 ' + state.pools.enemies.active + '/' + state.pools.enemies.size +
+    '   弹 ' + state.pools.bullets.active + '/' + state.pools.bullets.size +
+    '   宝 ' + state.pools.gems.active + '/' + state.pools.gems.size,
+    w / 2, 272
+  );
+  ctx.fillText(
+    '网格 ' + state.grid.cellSize + 'px  插入 ' + state.grid.inserted +
+    '  查询 ' + state.grid.queries + '  单帧 ' + state.perf.updateMs.toFixed(2) + 'ms',
+    w / 2, 304
+  );
 
-  drawHealthBar(ctx, w / 2, 262, 360, player.hp / player.maxHp, '#00E5FF');
-  drawHealthBar(ctx, w / 2, 274, 360, upgrade.exp / upgrade.expToNext, '#7CFF6B');
+  drawHealthBar(ctx, w / 2, 320, 360, player.hp / player.maxHp, '#00E5FF');
+  drawHealthBar(ctx, w / 2, 332, 360, upgrade.exp / upgrade.expToNext, '#7CFF6B');
 
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(232, 246, 255, 0.55)';
   ctx.font = '22px sans-serif';
-  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 316);
+  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 372);
 
   ctx.fillStyle = 'rgba(232, 246, 255, 0.5)';
   ctx.font = '20px sans-serif';

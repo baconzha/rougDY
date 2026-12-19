@@ -3,6 +3,7 @@
 const tuning = require('../core/tuning');
 const tables = require('../core/tables');
 const probe = require('../core/probe');
+const createPool = require('../core/pool').createPool;
 
 // 经验拾取 + 升级三选一：等级曲线、卡池（稀有度/保底/满层移除）、选卡生效
 // 卡表与规则读 data/upgrades.js（含 LEVEL_UP_RULES），业务层不出现权重/阈值魔法数字
@@ -17,6 +18,9 @@ function createUpgrade(options) {
   const weaponId = options.weaponId || character.initialWeapon;
   const onOpen = options.onOpen;
   const levelCurve = rules.levelCurve;
+  const gemPool = createPool('gems', tuning.pool.gems, function () {
+    return { x: 0, y: 0, value: 1 };
+  });
 
   const state = {
     level: 1,
@@ -35,7 +39,10 @@ function createUpgrade(options) {
     gemsCollected: 0,
     firstUpgradeAt: null,
     elapsed: 0,
-    version: 0
+    version: 0,
+    pools: {
+      gems: gemPool.stats
+    }
   };
 
   function isMaxed(card) {
@@ -141,7 +148,12 @@ function createUpgrade(options) {
   }
 
   function dropExp(x, y, value) {
-    state.gems.push({ x: x, y: y, value: typeof value === 'number' ? value : 1 });
+    const gem = gemPool.acquire();
+    if (!gem) return; // 池满：跳过掉落，不崩溃
+    gem.x = x;
+    gem.y = y;
+    gem.value = typeof value === 'number' ? value : 1;
+    state.gems.push(gem);
   }
 
   function pickupRadius() {
@@ -171,6 +183,7 @@ function createUpgrade(options) {
         state.exp += gem.value;
         state.totalExp += gem.value;
         state.gemsCollected += 1;
+        gemPool.release(gem);
         list.splice(i, 1);
       }
     }
@@ -233,31 +246,11 @@ function createUpgrade(options) {
     checkLevelUp();
   }
 
-  function nearestGem() {
-    const playerState = player.state;
-    let best = null;
-    let bestSq = Infinity;
-    for (let i = 0; i < state.gems.length; i++) {
-      const gem = state.gems[i];
-      const dx = gem.x - playerState.x;
-      const dy = gem.y - playerState.y;
-      const distanceSq = dx * dx + dy * dy;
-      if (distanceSq < bestSq) {
-        bestSq = distanceSq;
-        best = gem;
-      }
-    }
-    if (!best) return null;
-    return { x: best.x, y: best.y, distance: Math.sqrt(bestSq) };
-  }
-
   return {
     state: state,
     update: update,
     dropExp: dropExp,
-    choose: choose,
-    nearestGem: nearestGem,
-    pickupRadius: pickupRadius
+    choose: choose
   };
 }
 

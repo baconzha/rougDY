@@ -4,6 +4,17 @@
 // 角色、武器、敌人、升级、经验曲线等冻结数值全部读 data/*.js（经 core/tables.js），不在这里
 
 module.exports = {
+  // CD-05 对象池容量：启动即分配，运行期只复用；池满时跳过生成不崩
+  pool: {
+    enemies: 256,
+    bullets: 512,
+    gems: 256,
+    damageNumbers: 40
+  },
+  // CD-05 空间网格：选型版 13 节 80px
+  grid: {
+    cellSize: 80
+  },
   player: {
     radius: 20 // px，data/characters.js 未给体型，占位
   },

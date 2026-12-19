@@ -19,5 +19,13 @@ module.exports = {
   weapon: function (id) { return findById(weapons, id); },
   enemy: function (id) { return findById(enemies, id); },
   cards: upgrades,
-  rules: upgrades.LEVEL_UP_RULES
+  rules: upgrades.LEVEL_UP_RULES,
+  // 空间网格查询范围用：全表最大体型
+  maxEnemyRadius: (function () {
+    let max = 0;
+    for (let i = 0; i < enemies.length; i++) {
+      if (enemies[i].radius > max) max = enemies[i].radius;
+    }
+    return max;
+  })()
 };

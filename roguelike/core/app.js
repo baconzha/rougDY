@@ -116,6 +116,35 @@ function createApp() {
     });
   }
 
+  let upgradeVersion = -1;
+
+  function copyStats(target, source) {
+    target.size = source.size;
+    target.created = source.created;
+    target.active = source.active;
+    target.acquires = source.acquires;
+    target.releases = source.releases;
+    target.exhausted = source.exhausted;
+    target.peak = source.peak;
+  }
+
+  function syncPerfStats() {
+    copyStats(RG.pools.enemies, combat.state.pools.enemies);
+    copyStats(RG.pools.bullets, combat.state.pools.bullets);
+    copyStats(RG.pools.gems, upgrade.state.pools.gems);
+    copyStats(RG.pools.damageNumbers, combat.state.pools.damageNumbers);
+
+    const grid = combat.state.grid;
+    RG.grid.cellSize = grid.cellSize;
+    RG.grid.cols = grid.cols;
+    RG.grid.rows = grid.rows;
+    RG.grid.inserted = grid.inserted;
+    RG.grid.queries = grid.queries;
+    RG.grid.candidates = grid.candidates;
+    RG.grid.lastCandidates = grid.lastCandidates;
+    RG.grid.maxCandidates = grid.maxCandidates;
+  }
+
   function syncProbe() {
     const state = player.state;
     RG.player.x = state.x;
@@ -160,19 +189,49 @@ function createApp() {
     RG.upgrade.totalExp = upgradeState.totalExp;
     RG.upgrade.draws = upgradeState.draws;
     RG.upgrade.pityCounter = upgradeState.pityCounter;
-    RG.upgrade.offered = upgradeState.offered.map(function (card) { return card.id; });
-    RG.upgrade.offeredRarities = upgradeState.offered.map(function (card) { return card.rarity; });
     RG.upgrade.lastChoice = upgradeState.lastChoice;
-    RG.upgrade.maxedCards = upgradeState.maxed.slice();
-    RG.upgrade.cores = upgradeState.cores.slice();
     RG.upgrade.firstUpgradeAt = upgradeState.firstUpgradeAt;
-    RG.upgrade.cardCenters = upgradeState.active ? levelupScene.cardCenters() : [];
+    // 三选一候选只在版本变化时更新数组内容，稳态不产生新数组
+    if (upgradeVersion !== upgradeState.version) {
+      upgradeVersion = upgradeState.version;
+      const offered = RG.upgrade.offered;
+      const rarities = RG.upgrade.offeredRarities;
+      offered.length = 0;
+      rarities.length = 0;
+      for (let i = 0; i < upgradeState.offered.length; i++) {
+        offered.push(upgradeState.offered[i].id);
+        rarities.push(upgradeState.offered[i].rarity);
+      }
+      const maxed = RG.upgrade.maxedCards;
+      maxed.length = 0;
+      for (let i = 0; i < upgradeState.maxed.length; i++) maxed.push(upgradeState.maxed[i]);
+      const cores = RG.upgrade.cores;
+      cores.length = 0;
+      for (let i = 0; i < upgradeState.cores.length; i++) cores.push(upgradeState.cores[i]);
+      const centers = RG.upgrade.cardCenters;
+      centers.length = 0;
+      if (upgradeState.active) {
+        const list = levelupScene.cardCenters();
+        for (let i = 0; i < list.length; i++) centers.push(list[i]);
+      }
+    }
 
     RG.exp.gems = upgradeState.gems.length;
     RG.exp.collected = upgradeState.gemsCollected;
-    const gem = upgrade.nearestGem();
-    RG.exp.nearestX = gem ? gem.x : null;
-    RG.exp.nearestY = gem ? gem.y : null;
+    let nearestSq = Infinity;
+    RG.exp.nearestX = null;
+    RG.exp.nearestY = null;
+    for (let i = 0; i < upgradeState.gems.length; i++) {
+      const gem = upgradeState.gems[i];
+      const gx = gem.x - state.x;
+      const gy = gem.y - state.y;
+      const sq = gx * gx + gy * gy;
+      if (sq < nearestSq) {
+        nearestSq = sq;
+        RG.exp.nearestX = gem.x;
+        RG.exp.nearestY = gem.y;
+      }
+    }
 
     for (const key in RG.stats) {
       if (Object.prototype.hasOwnProperty.call(stats.values, key)) {
@@ -181,12 +240,19 @@ function createApp() {
     }
 
     syncEntities();
+    syncPerfStats();
   }
+
+  const nowMs = (typeof globalThis.performance === 'object' && globalThis.performance &&
+    typeof globalThis.performance.now === 'function')
+    ? function () { return globalThis.performance.now(); }
+    : function () { return Date.now(); };
 
   function update(step) {
     // 三选一期间世界与 tick 一起冻结，只保留渲染
     if (upgrade.state.active) return;
 
+    const started = nowMs();
     RG.tick += 1;
     const move = input.getMove();
     player.update(step, move.x, move.y, input.consumeDash());
@@ -194,6 +260,9 @@ function createApp() {
     combat.update(step);
     upgrade.update(step);
     syncProbe();
+    const cost = nowMs() - started;
+    RG.perf.updateMs = cost;
+    if (cost > RG.perf.maxUpdateMs) RG.perf.maxUpdateMs = cost;
   }
 
   function render(alpha, fps) {

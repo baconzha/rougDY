@@ -92,6 +92,27 @@ const state = {
     gems: [],
     damageNumbers: []
   },
+  // 对象池与空间网格统计（只读）
+  pools: {
+    enemies: { size: 0, created: 0, active: 0, acquires: 0, releases: 0, exhausted: 0, peak: 0 },
+    bullets: { size: 0, created: 0, active: 0, acquires: 0, releases: 0, exhausted: 0, peak: 0 },
+    gems: { size: 0, created: 0, active: 0, acquires: 0, releases: 0, exhausted: 0, peak: 0 },
+    damageNumbers: { size: 0, created: 0, active: 0, acquires: 0, releases: 0, exhausted: 0, peak: 0 }
+  },
+  grid: {
+    cellSize: 0,
+    cols: 0,
+    rows: 0,
+    inserted: 0,
+    queries: 0,
+    candidates: 0,
+    lastCandidates: 0,
+    maxCandidates: 0
+  },
+  perf: {
+    updateMs: 0,
+    maxUpdateMs: 0
+  },
   input: {
     joystickActive: false,
     dirX: 0,
