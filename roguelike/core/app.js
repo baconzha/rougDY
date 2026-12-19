@@ -191,6 +191,7 @@ function createApp() {
     RG.upgrade.pityCounter = upgradeState.pityCounter;
     RG.upgrade.lastChoice = upgradeState.lastChoice;
     RG.upgrade.firstUpgradeAt = upgradeState.firstUpgradeAt;
+    RG.upgrade.elapsed = upgradeState.elapsed;
     // 三选一候选只在版本变化时更新数组内容，稳态不产生新数组
     if (upgradeVersion !== upgradeState.version) {
       upgradeVersion = upgradeState.version;
@@ -218,6 +219,7 @@ function createApp() {
 
     RG.exp.gems = upgradeState.gems.length;
     RG.exp.collected = upgradeState.gemsCollected;
+    RG.exp.merged = upgradeState.gemsMerged;
     let nearestSq = Infinity;
     RG.exp.nearestX = null;
     RG.exp.nearestY = null;
@@ -289,7 +291,10 @@ function createApp() {
     if (touches.length === 0) return;
     const point = screen.toLogical(viewport, touches[0].clientX, touches[0].clientY);
     const index = levelupScene.hitTest(point.x, point.y);
-    if (index >= 0) upgrade.choose(index);
+    if (index >= 0) {
+      upgrade.choose(index);
+      syncProbe(); // 立刻同步：连锁升级时 __RG 要指向当前这一面
+    }
   });
   platform.onTouchMove(function (event) {
     if (upgrade.state.active) return;
@@ -303,8 +308,15 @@ function createApp() {
     if (upgrade.state.active) return;
     input.handleTouchEnd(event);
   });
-  platform.onKeyDown(input.handleKeyDown);
-  platform.onKeyUp(input.handleKeyUp);
+  // 三选一期间键盘同样拦截，避免面板里按方向键让角色恢复后自己走
+  platform.onKeyDown(function (event) {
+    if (upgrade.state.active) return;
+    input.handleKeyDown(event);
+  });
+  platform.onKeyUp(function (event) {
+    if (upgrade.state.active) return;
+    input.handleKeyUp(event);
+  });
 
   platform.onHide(function () {
     if (loop.isPaused()) return;
