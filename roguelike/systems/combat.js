@@ -93,8 +93,6 @@ function createCombat(options) {
       life: weapon.range / weapon.bulletSpeed
     });
     state.bulletsFired += 1;
-    playerState.facingX = dx;
-    playerState.facingY = dy;
   }
 
   function applyHit(enemy, bullet) {
