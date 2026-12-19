@@ -688,11 +688,13 @@ fx_crit_00                icon_weapon_pulse          bg_ruins
 |---|---|
 | 仓库读取 | 成功，`git clone https://github.com/baconzha/rougDY.git` |
 | 实际工程路径 | `roguelike/`（文档原写 `game/roguelike/`，以仓库为准） |
-| 分支 | `feat/art-ad02-characters` |
-| 提交 | `a1c22e3 feat(art): 新增艾拉/铁壁角色图集与风格板`（11 个文件，+1308 行） |
-| 推送 | **失败**：`could not read Username for 'https://github.com'`，沙箱无 push 凭据；分支目前只在本地工作副本 |
-| `assets/manifest.json` | 本批新建并写入 1 个图集、16 帧 |
+| 分支（AD-02） | `feat/art-ad02-characters` |
+| 提交（AD-02） | `a1c22e3 feat(art): 新增艾拉/铁壁角色图集与风格板`（11 个文件，+1308 行）；`2334eec docs(art): 记录 AD-02 提交哈希与推送状态` |
+| 推送（AD-02） | 成功，`origin/feat/art-ad02-characters` = `2334eec` |
+| 分支（AD-03 / AD-10） | `feat/art-ad03-ad10`（自 `2334eec` 拉出） |
+| 提交（AD-03） | `8e8040e feat(art): 新增 5 种小怪 12 帧图集与预览（AD-03）` |
+| 提交（AD-10） | `a719d2b feat(art): 新增 720×1280 可平铺废墟背景与预览（AD-10）` |
+| 推送（AD-03 / AD-10） | 成功，`origin/feat/art-ad03-ad10`；**未推送、未合并 main** |
+| `assets/manifest.json` | 2 个图集（角色 16 帧 + 敌人 12 帧，共 28 帧）+ 1 个背景 |
 
-**需要谁来做：** 有仓库写权限的同学在本地把该分支推上去（`git push -u origin feat/art-ad02-characters`），或给执行环境配置只对 `feat/*` 生效的推送凭据；本批文件已 commit，未推 `main`。
-
-**包体提醒：** `assets/` 目前含 659 KB 文档图（参考图/色板/规范图），不参与运行时，但会计入主包。建议在 AD-12 图集整理时把 `assets/art_style/` 移到仓库根 `art/style_board/`，`assets/` 只留 `art_style.md`。
+**包体提醒：** `assets/` 目前含 1.2 MB（其中 659 KB 为文档图：参考图/色板/规范图，不参与运行时但计入主包）。建议在 AD-12 图集整理时把 `assets/art_style/` 移到仓库根 `art/style_board/`，`assets/` 只留 `art_style.md`。
