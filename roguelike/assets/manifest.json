@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-19",
+  "task": "AD-02",
+  "owner": "A1 角色场景",
+  "coordinate": "逻辑像素 720×1280，锚点底部中心，透明边距 2px",
+  "atlases": [
+    {
+      "name": "atlas_char_01",
+      "image": "sprites/atlas_char_01.png",
+      "json": "sprites/atlas_char_01.json",
+      "size": [
+        544,
+        168
+      ],
+      "category": "character",
+      "anchor": "bottom_center",
+      "margin": 2
+    }
+  ],
+  "frames": {
+    "char_aira_walk_down_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        2,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        12.4,
+        51.0
+      ]
+    },
+    "char_aira_walk_down_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        70,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        12.4,
+        51.0
+      ]
+    },
+    "char_aira_walk_up_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        138,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        50.0,
+        24.0
+      ]
+    },
+    "char_aira_walk_up_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        206,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        50.0,
+        24.0
+      ]
+    },
+    "char_aira_walk_left_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        274,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        10.2,
+        46.4
+      ]
+    },
+    "char_aira_walk_left_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        342,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        10.2,
+        46.4
+      ]
+    },
+    "char_aira_walk_right_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        410,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        53.8,
+        46.4
+      ]
+    },
+    "char_aira_walk_right_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        478,
+        2,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        53.8,
+        46.4
+      ]
+    },
+    "char_bulwark_walk_down_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        2,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        11.8,
+        50.0
+      ]
+    },
+    "char_bulwark_walk_down_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        70,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        11.8,
+        50.0
+      ]
+    },
+    "char_bulwark_walk_up_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        138,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        49.6,
+        24.4
+      ]
+    },
+    "char_bulwark_walk_up_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        206,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        49.6,
+        24.4
+      ]
+    },
+    "char_bulwark_walk_left_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        274,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        10.2,
+        48.6
+      ]
+    },
+    "char_bulwark_walk_left_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        342,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        10.2,
+        48.6
+      ]
+    },
+    "char_bulwark_walk_right_00": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        410,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        53.8,
+        48.6
+      ]
+    },
+    "char_bulwark_walk_right_01": {
+      "atlas": "atlas_char_01",
+      "frame": [
+        478,
+        86,
+        64,
+        80
+      ],
+      "size": [
+        64,
+        80
+      ],
+      "anchor": "bottom_center",
+      "muzzle": [
+        53.8,
+        48.6
+      ]
+    }
+  }
+}
