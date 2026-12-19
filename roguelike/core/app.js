@@ -9,7 +9,9 @@ const tuning = require('./tuning');
 const createLoop = require('./loop').createLoop;
 const createInput = require('./input').createInput;
 const createPlayer = require('../entities/player').createPlayer;
-const bootScene = require('./boot_scene');
+const createCombat = require('../systems/combat').createCombat;
+const createSpawner = require('../systems/spawn').createSpawner;
+const combatScene = require('./combat_scene');
 
 function createApp() {
   const RG = probe.state;
@@ -28,7 +30,15 @@ function createApp() {
     },
     dashButton: tuning.dashButton
   });
-  const world = { player: player.state, joystick: input.getJoystick() };
+  const combat = createCombat({ player: player });
+  const spawner = createSpawner({
+    combat: combat,
+    player: player,
+    width: viewport.width,
+    height: viewport.height
+  });
+  const world = { player: player.state, joystick: input.getJoystick(), combat: combat.state };
+
 
   function syncProbe() {
     const state = player.state;
@@ -39,24 +49,33 @@ function createApp() {
     RG.player.dashCd = state.dashCd;
     RG.player.invincible = state.invincible;
     RG.player.dashing = state.dashing;
+    RG.player.hp = state.hp;
+    RG.player.maxHp = state.maxHp;
 
     const joystick = input.getJoystick();
     RG.input.joystickActive = joystick.active;
     RG.input.dirX = joystick.dirX;
     RG.input.dirY = joystick.dirY;
     RG.input.strength = joystick.strength;
+
+    RG.combat.aliveEnemies = combat.state.enemies.length;
+    RG.combat.spawned = combat.state.spawned;
+    RG.combat.kills = combat.state.kills;
+    RG.combat.damageDealt = combat.state.damageDealt;
   }
 
   function update(step) {
     RG.tick += 1;
     const move = input.getMove();
     player.update(step, move.x, move.y, input.consumeDash());
+    spawner.update(step);
+    combat.update(step);
     syncProbe();
   }
 
   function render(alpha, fps) {
     RG.fps = fps;
-    bootScene.render(ctx, viewport, RG, world, alpha);
+    combatScene.render(ctx, viewport, RG, world, alpha);
   }
 
   const loop = createLoop({
@@ -88,7 +107,7 @@ function createApp() {
     probe.mark('app_show', { tick: RG.tick });
   });
 
-  RG.scene = 'boot';
+  RG.scene = 'combat';
   syncProbe();
   probe.mark('boot', {
     screen: [systemInfo.windowWidth, systemInfo.windowHeight],

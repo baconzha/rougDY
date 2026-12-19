@@ -15,6 +15,9 @@ function createPlayer(options) {
     moveY: 0,
     facingX: 0,
     facingY: -1,
+    hp: tuning.player.maxHp,
+    maxHp: tuning.player.maxHp,
+    hurtFlash: 0,
     dashCd: 0,
     invincible: 0,
     dashing: false,
@@ -52,9 +55,19 @@ function createPlayer(options) {
     return true;
   }
 
+  // 受击：无敌帧内直接忽略；死亡结算不在本任务范围，hp 先夹到 0
+  function takeDamage(amount) {
+    if (state.invincible > 0 || state.hp <= 0) return false;
+    state.hp = Math.max(0, state.hp - amount);
+    state.invincible = Math.max(state.invincible, tuning.player.hitInvincible);
+    state.hurtFlash = 0.15;
+    return true;
+  }
+
   function update(dt, moveX, moveY, dashRequested) {
     if (state.dashCd > 0) state.dashCd = Math.max(0, state.dashCd - dt);
     if (state.invincible > 0) state.invincible = Math.max(0, state.invincible - dt);
+    if (state.hurtFlash > 0) state.hurtFlash = Math.max(0, state.hurtFlash - dt);
 
     if (dashRequested) startDash(moveX, moveY);
 
@@ -84,7 +97,8 @@ function createPlayer(options) {
   return {
     state: state,
     update: update,
-    startDash: startDash
+    startDash: startDash,
+    takeDamage: takeDamage
   };
 }
 

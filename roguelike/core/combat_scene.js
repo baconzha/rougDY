@@ -2,7 +2,7 @@
 
 const tuning = require('./tuning');
 
-// CD-02 临时占位画面：网格 + 玩家占位 + 摇杆 + 冲刺按钮，正式场景交给 ui/（P2）
+// CD-03 占位战斗画面：网格 + 玩家 + 爬虫血条 + 摇杆 + 冲刺按钮；正式场景交给 ui/（P2）
 
 function drawGrid(ctx, w, h) {
   ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
@@ -19,13 +19,41 @@ function drawGrid(ctx, w, h) {
   ctx.stroke();
 }
 
+function drawHealthBar(ctx, x, y, width, ratio, fill) {
+  ctx.fillStyle = 'rgba(5, 3, 15, 0.75)';
+  ctx.fillRect(x - width / 2, y, width, 6);
+  ctx.fillStyle = fill;
+  ctx.fillRect(x - width / 2, y, width * Math.max(0, Math.min(1, ratio)), 6);
+}
+
+function drawEnemies(ctx, enemies) {
+  for (let i = 0; i < enemies.length; i++) {
+    const enemy = enemies[i].state;
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+    ctx.fillStyle = enemy.hitFlash > 0 ? '#FFFFFF' : '#FF5C7A';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 92, 122, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawHealthBar(ctx, enemy.x, enemy.y - enemy.radius - 14, 40, enemy.hp / enemy.maxHp, '#FF5C7A');
+  }
+}
+
 function drawPlayer(ctx, player) {
   ctx.beginPath();
   ctx.arc(player.x, player.y, player.radius + 6, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0, 229, 255, 0.18)';
   ctx.fill();
 
-  if (player.invincible > 0) {
+  if (player.hurtFlash > 0) {
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius + 14, 0, Math.PI * 2);
+    ctx.strokeStyle = '#FF5C7A';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  } else if (player.invincible > 0) {
     ctx.beginPath();
     ctx.arc(player.x, player.y, player.radius + 14, 0, Math.PI * 2);
     ctx.strokeStyle = '#FF3D9A';
@@ -89,7 +117,10 @@ function drawDashButton(ctx, player) {
   ctx.textAlign = 'left';
 }
 
-function drawHud(ctx, w, h, state, player, alpha) {
+function drawHud(ctx, w, h, state, world, alpha) {
+  const player = world.player;
+  const combat = world.combat;
+
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FF3D9A';
   ctx.font = 'bold 44px sans-serif';
@@ -99,11 +130,15 @@ function drawHud(ctx, w, h, state, player, alpha) {
   ctx.font = '24px sans-serif';
   ctx.fillText('tick ' + state.tick + '   fps ' + state.fps, w / 2, 170);
   ctx.fillText(
-    'pos ' + Math.round(player.x) + ',' + Math.round(player.y) +
-    '   dash ' + player.dashCd.toFixed(2) + '   inv ' + player.invincible.toFixed(2),
+    'HP ' + player.hp + '/' + player.maxHp +
+    '   击杀 ' + combat.kills +
+    '   同屏 ' + combat.enemies.length +
+    '   刷怪 ' + combat.spawned,
     w / 2, 205
   );
-  ctx.fillText('WASD / 方向键移动 · 空格冲刺', w / 2, 250);
+  ctx.fillText('WASD / 方向键移动 · 空格冲刺', w / 2, 240);
+
+  drawHealthBar(ctx, w / 2, 262, 360, player.hp / player.maxHp, '#00E5FF');
 
   ctx.fillStyle = 'rgba(232, 246, 255, 0.5)';
   ctx.font = '20px sans-serif';
@@ -122,9 +157,10 @@ function render(ctx, viewport, state, world, alpha) {
 
   drawGrid(ctx, w, h);
   drawJoystick(ctx, world.joystick);
+  drawEnemies(ctx, world.combat.enemies);
   drawPlayer(ctx, world.player);
   drawDashButton(ctx, world.player);
-  drawHud(ctx, w, h, state, world.player, alpha);
+  drawHud(ctx, w, h, state, world, alpha);
 }
 
 module.exports = {

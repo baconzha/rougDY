@@ -16,9 +16,17 @@ const state = {
     y: 0,
     moveX: 0,
     moveY: 0,
+    hp: 0,
+    maxHp: 0,
     dashCd: 0,
     invincible: 0,
     dashing: false
+  },
+  combat: {
+    spawned: 0,
+    aliveEnemies: 0,
+    kills: 0,
+    damageDealt: 0
   },
   input: {
     joystickActive: false,
