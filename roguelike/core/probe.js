@@ -26,7 +26,15 @@ const state = {
     spawned: 0,
     aliveEnemies: 0,
     kills: 0,
-    damageDealt: 0
+    bullets: 0,
+    bulletsFired: 0,
+    damageDealt: 0,
+    damageNumbers: 0,
+    damageNumbersPeak: 0,
+    lastDamage: 0,
+    lastCrit: false,
+    firstKillAt: null,
+    nearestDistance: null
   },
   input: {
     joystickActive: false,

@@ -41,6 +41,33 @@ function drawEnemies(ctx, enemies) {
   }
 }
 
+function drawBullets(ctx, bullets) {
+  if (bullets.length === 0) return;
+  ctx.strokeStyle = '#FFE45C';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (let i = 0; i < bullets.length; i++) {
+    const bullet = bullets[i];
+    ctx.moveTo(bullet.x, bullet.y);
+    ctx.lineTo(bullet.x - bullet.dirX * 18, bullet.y - bullet.dirY * 18);
+  }
+  ctx.stroke();
+}
+
+function drawDamageNumbers(ctx, numbers) {
+  if (numbers.length === 0) return;
+  ctx.textAlign = 'center';
+  for (let i = 0; i < numbers.length; i++) {
+    const number = numbers[i];
+    ctx.globalAlpha = Math.max(0, Math.min(1, number.life / tuning.damageNumber.life));
+    ctx.fillStyle = number.crit ? '#FFD24A' : '#FFFFFF';
+    ctx.font = number.crit ? 'bold 40px sans-serif' : 'bold 30px sans-serif';
+    ctx.fillText(String(number.value), number.x, number.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+}
+
 function drawPlayer(ctx, player) {
   ctx.beginPath();
   ctx.arc(player.x, player.y, player.radius + 6, 0, Math.PI * 2);
@@ -136,9 +163,20 @@ function drawHud(ctx, w, h, state, world, alpha) {
     '   刷怪 ' + combat.spawned,
     w / 2, 205
   );
-  ctx.fillText('WASD / 方向键移动 · 空格冲刺', w / 2, 240);
+  ctx.fillText(
+    '子弹 ' + combat.bullets.length +
+    '   伤害数字 ' + combat.damageNumbers.length + '/' + tuning.damageNumber.cap +
+    '   伤害 ' + combat.lastDamage +
+    (combat.lastCrit ? ' 暴击' : ''),
+    w / 2, 240
+  );
 
   drawHealthBar(ctx, w / 2, 262, 360, player.hp / player.maxHp, '#00E5FF');
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(232, 246, 255, 0.55)';
+  ctx.font = '22px sans-serif';
+  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 308);
 
   ctx.fillStyle = 'rgba(232, 246, 255, 0.5)';
   ctx.font = '20px sans-serif';
@@ -158,7 +196,9 @@ function render(ctx, viewport, state, world, alpha) {
   drawGrid(ctx, w, h);
   drawJoystick(ctx, world.joystick);
   drawEnemies(ctx, world.combat.enemies);
+  drawBullets(ctx, world.combat.bullets);
   drawPlayer(ctx, world.player);
+  drawDamageNumbers(ctx, world.combat.damageNumbers);
   drawDashButton(ctx, world.player);
   drawHud(ctx, w, h, state, world, alpha);
 }

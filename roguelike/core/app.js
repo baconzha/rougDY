@@ -61,7 +61,15 @@ function createApp() {
     RG.combat.aliveEnemies = combat.state.enemies.length;
     RG.combat.spawned = combat.state.spawned;
     RG.combat.kills = combat.state.kills;
+    RG.combat.bullets = combat.state.bullets.length;
+    RG.combat.bulletsFired = combat.state.bulletsFired;
     RG.combat.damageDealt = combat.state.damageDealt;
+    RG.combat.damageNumbers = combat.state.damageNumbers.length;
+    RG.combat.damageNumbersPeak = combat.state.damageNumbersPeak;
+    RG.combat.lastDamage = combat.state.lastDamage;
+    RG.combat.lastCrit = combat.state.lastCrit;
+    RG.combat.firstKillAt = combat.state.firstKillAt;
+    RG.combat.nearestDistance = combat.nearestDistance();
   }
 
   function update(step) {

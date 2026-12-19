@@ -35,6 +35,23 @@ module.exports = {
       contactDamage: 8
     }
   },
+  // 脉冲步枪（选型版 4.3）：单发、穿透 0；data/weapons.js 落地后迁移
+  weapon: {
+    pulse: {
+      damage: 12,
+      interval: 0.8, // s
+      range: 520, // px
+      bulletSpeed: 1200, // px/s，选型版未给具体值，按可读弹道取占位
+      bulletRadius: 5,
+      critChance: 0.05,
+      critMultiplier: 1.5
+    }
+  },
+  damageNumber: {
+    cap: 30,
+    life: 0.6, // s
+    riseSpeed: 60 // px/s
+  },
   // CD-03 调试刷怪：只用来验证战斗闭环，正式波次表（data/waves.js）后续替换
   spawn: {
     interval: 2.0, // s
