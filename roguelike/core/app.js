@@ -6,6 +6,7 @@ const platform = require('../platform/tt');
 const probe = require('./probe');
 const screen = require('./screen');
 const tuning = require('./tuning');
+const tables = require('./tables');
 const createLoop = require('./loop').createLoop;
 const createInput = require('./input').createInput;
 const createStats = require('../systems/stats').createStats;
@@ -26,8 +27,15 @@ function createApp() {
 
   const ctx = canvas.getContext('2d');
   const viewport = screen.createViewport(canvas);
+  const character = tables.character('aira');
+  const weaponId = character.initialWeapon;
   const stats = createStats();
-  const player = createPlayer({ width: viewport.width, height: viewport.height, stats: stats });
+  const player = createPlayer({
+    width: viewport.width,
+    height: viewport.height,
+    stats: stats,
+    characterId: character.id
+  });
   const input = createInput({
     toLogical: function (clientX, clientY) {
       return screen.toLogical(viewport, clientX, clientY);
@@ -37,6 +45,8 @@ function createApp() {
   const upgrade = createUpgrade({
     player: player,
     stats: stats,
+    characterId: character.id,
+    weaponId: weaponId,
     onOpen: function () {
       input.reset(); // 三选一期间不接受摇杆输入
     }
@@ -44,7 +54,11 @@ function createApp() {
   const combat = createCombat({
     player: player,
     stats: stats,
-    onKill: upgrade.dropExp
+    characterId: character.id,
+    weaponId: weaponId,
+    onKill: function (x, y, exp) {
+      upgrade.dropExp(x, y, exp);
+    }
   });
   const spawner = createSpawner({
     combat: combat,
@@ -59,6 +73,48 @@ function createApp() {
     upgrade: upgrade.state,
     stats: stats
   };
+
+  // 实体快照：对象池复用，避免每帧 new 一堆对象
+  function syncList(target, source, copy) {
+    for (let i = 0; i < source.length; i++) {
+      let item = target[i];
+      if (!item) {
+        item = {};
+        target[i] = item;
+      }
+      copy(source[i], item);
+    }
+    target.length = source.length;
+  }
+
+  function syncEntities() {
+    syncList(RG.entities.enemies, combat.state.enemies, function (enemy, out) {
+      out.id = enemy.state.id;
+      out.x = enemy.state.x;
+      out.y = enemy.state.y;
+      out.hp = enemy.state.hp;
+      out.maxHp = enemy.state.maxHp;
+      out.radius = enemy.state.radius;
+      out.slow = enemy.state.slowTimer > 0;
+    });
+    syncList(RG.entities.bullets, combat.state.bullets, function (bullet, out) {
+      out.x = bullet.x;
+      out.y = bullet.y;
+      out.dirX = bullet.dirX;
+      out.dirY = bullet.dirY;
+    });
+    syncList(RG.entities.gems, upgrade.state.gems, function (gem, out) {
+      out.x = gem.x;
+      out.y = gem.y;
+      out.value = gem.value;
+    });
+    syncList(RG.entities.damageNumbers, combat.state.damageNumbers, function (number, out) {
+      out.x = number.x;
+      out.y = number.y;
+      out.value = number.value;
+      out.crit = number.crit;
+    });
+  }
 
   function syncProbe() {
     const state = player.state;
@@ -86,12 +142,15 @@ function createApp() {
     RG.combat.bullets = combat.state.bullets.length;
     RG.combat.bulletsFired = combat.state.bulletsFired;
     RG.combat.damageDealt = combat.state.damageDealt;
+    RG.combat.damageRaw = combat.state.damageRaw;
     RG.combat.damageNumbers = combat.state.damageNumbers.length;
     RG.combat.damageNumbersPeak = combat.state.damageNumbersPeak;
     RG.combat.lastDamage = combat.state.lastDamage;
     RG.combat.lastCrit = combat.state.lastCrit;
     RG.combat.firstKillAt = combat.state.firstKillAt;
     RG.combat.nearestDistance = combat.nearestDistance();
+    RG.combat.bulletRange = combat.state.bulletRange;
+    RG.combat.weaponRange = combat.state.weaponRange;
 
     const upgradeState = upgrade.state;
     RG.upgrade.active = upgradeState.active;
@@ -120,6 +179,8 @@ function createApp() {
         RG.stats[key] = stats.values[key];
       }
     }
+
+    syncEntities();
   }
 
   function update(step) {

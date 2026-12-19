@@ -59,7 +59,7 @@ function drawDamageNumbers(ctx, numbers) {
   ctx.textAlign = 'center';
   for (let i = 0; i < numbers.length; i++) {
     const number = numbers[i];
-    ctx.globalAlpha = Math.max(0, Math.min(1, number.life / tuning.damageNumber.life));
+    ctx.globalAlpha = Math.max(0, Math.min(1, number.life / tuning.combat.damageNumber.life));
     ctx.fillStyle = number.crit ? '#FFD24A' : '#FFFFFF';
     ctx.font = number.crit ? 'bold 40px sans-serif' : 'bold 30px sans-serif';
     ctx.fillText(String(number.value), number.x, number.y);

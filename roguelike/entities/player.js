@@ -1,12 +1,17 @@
 'use strict';
 
 const tuning = require('../core/tuning');
+const tables = require('../core/tables');
 const createStats = require('../systems/stats').createStats;
+
+// 玩家：基础数值来自 data/characters.js（艾拉默认），升级加成读 systems/stats.js
 
 function createPlayer(options) {
   const width = options.width;
   const height = options.height;
-  const radius = tuning.player.radius;
+  const character = tables.character(options.characterId || 'aira');
+  const base = character.base;
+  const radius = options.radius || tuning.player.radius;
   const stats = options.stats || createStats();
 
   const state = {
@@ -17,8 +22,8 @@ function createPlayer(options) {
     moveY: 0,
     facingX: 0,
     facingY: -1,
-    hp: tuning.player.maxHp,
-    maxHp: tuning.player.maxHp,
+    hp: base.maxHp,
+    maxHp: base.maxHp,
     shield: 0,
     shieldMax: 0,
     shieldTimer: 0,
@@ -54,9 +59,9 @@ function createPlayer(options) {
     state.dashDirX = dirX;
     state.dashDirY = dirY;
     state.dashing = true;
-    state.dashLeft = tuning.dash.distance;
-    state.dashCd = tuning.dash.cooldown;
-    state.invincible = Math.max(state.invincible, tuning.dash.invincible);
+    state.dashLeft = base.dashDistance;
+    state.dashCd = base.dashCooldown;
+    state.invincible = Math.max(state.invincible, base.dashInvuln);
     return true;
   }
 
@@ -70,15 +75,15 @@ function createPlayer(options) {
       remain -= absorbed;
     }
     if (remain > 0) state.hp = Math.max(0, state.hp - remain);
-    state.invincible = Math.max(state.invincible, tuning.player.hitInvincible);
-    state.hurtFlash = 0.15;
-    state.shieldTimer = tuning.player.shieldRegenDelay;
+    state.invincible = Math.max(state.invincible, base.hitInvuln);
+    state.hurtFlash = tuning.combat.playerHurtFlash;
+    state.shieldTimer = stats.values.shieldRegenDelay || 0;
     return true;
   }
 
-  function addMaxHp(amount) {
+  function addMaxHp(amount, heal) {
     state.maxHp += amount;
-    state.hp = Math.min(state.maxHp, state.hp + amount);
+    state.hp = Math.min(state.maxHp, state.hp + (typeof heal === 'number' ? heal : amount));
   }
 
   function addShield(amount) {
@@ -100,14 +105,14 @@ function createPlayer(options) {
     }
 
     // 纳米修复：每秒回血
-    if (stats.values.regenPerSec > 0 && state.hp > 0 && state.hp < state.maxHp) {
-      state.hp = Math.min(state.maxHp, state.hp + stats.values.regenPerSec * dt);
+    if (stats.values.hpRegenPerSec > 0 && state.hp > 0 && state.hp < state.maxHp) {
+      state.hp = Math.min(state.maxHp, state.hp + stats.values.hpRegenPerSec * dt);
     }
 
     if (dashRequested) startDash(moveX, moveY);
 
     if (state.dashing) {
-      const speed = tuning.dash.distance / tuning.dash.duration;
+      const speed = base.dashDistance / tuning.dash.duration;
       const step = Math.min(speed * dt, state.dashLeft);
       state.x += state.dashDirX * step;
       state.y += state.dashDirY * step;
@@ -120,7 +125,7 @@ function createPlayer(options) {
       const length = Math.sqrt(moveX * moveX + moveY * moveY);
       state.facingX = moveX / length;
       state.facingY = moveY / length;
-      const speed = tuning.player.moveSpeed * (1 + stats.values.moveSpeedPct);
+      const speed = base.speed * (1 + stats.values.movePct);
       state.x += moveX * speed * dt;
       state.y += moveY * speed * dt;
     }
@@ -136,7 +141,8 @@ function createPlayer(options) {
     startDash: startDash,
     takeDamage: takeDamage,
     addMaxHp: addMaxHp,
-    addShield: addShield
+    addShield: addShield,
+    base: base
   };
 }
 

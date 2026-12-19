@@ -92,8 +92,8 @@ function render(ctx, viewport, upgrade, stats, alpha) {
   ctx.fillStyle = 'rgba(232, 246, 255, 0.45)';
   ctx.font = '20px sans-serif';
   ctx.fillText('伤害 +' + Math.round(stats.values.dmgPct * 100) + '%  攻速 +' +
-    Math.round(stats.values.fireRatePct * 100) + '%  移速 +' +
-    Math.round(stats.values.moveSpeedPct * 100) + '%', w / 2, h - 150);
+    Math.round(stats.values.attackSpeedPct * 100) + '%  移速 +' +
+    Math.round(stats.values.movePct * 100) + '%', w / 2, h - 150);
   ctx.textAlign = 'left';
 }
 

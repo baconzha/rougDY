@@ -31,12 +31,15 @@ const state = {
     bullets: 0,
     bulletsFired: 0,
     damageDealt: 0,
+    damageRaw: 0,
     damageNumbers: 0,
     damageNumbersPeak: 0,
     lastDamage: 0,
     lastCrit: false,
     firstKillAt: null,
-    nearestDistance: null
+    nearestDistance: null,
+    bulletRange: 0,
+    weaponRange: 0
   },
   exp: {
     gems: 0,
@@ -62,18 +65,32 @@ const state = {
   },
   stats: {
     dmgPct: 0,
-    fireRatePct: 0,
-    critChance: 0,
-    pierce: 0,
-    projectiles: 0,
-    moveSpeedPct: 0,
+    attackSpeedPct: 0,
+    movePct: 0,
     maxHpAdd: 0,
-    pickupRadiusPct: 0,
-    regenPerSec: 0,
+    pickupPct: 0,
+    critRateAdd: 0,
+    pierceAdd: 0,
+    arcChainAdd: 0,
     shieldAdd: 0,
-    frostChance: 0,
+    shieldRegenDelay: 0,
+    hpRegenPerSec: 0,
+    slowChance: 0,
+    slowPct: 0,
+    slowDuration: 0,
+    projectileAdd: 0,
+    arcRadiusPct: 0,
     explosiveChance: 0,
+    explosiveRadius: 0,
+    explosiveDmgPct: 0,
     weaponLevel: 0
+  },
+  // 实体坐标快照：供 ui/ 只读渲染，对象池复用，不暴露控制方法
+  entities: {
+    enemies: [],
+    bullets: [],
+    gems: [],
+    damageNumbers: []
   },
   input: {
     joystickActive: false,

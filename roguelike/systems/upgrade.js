@@ -1,25 +1,27 @@
 'use strict';
 
 const tuning = require('../core/tuning');
+const tables = require('../core/tables');
 const probe = require('../core/probe');
 
 // 经验拾取 + 升级三选一：等级曲线、卡池（稀有度/保底/满层移除）、选卡生效
-// 卡表暂时在 core/tuning.js，data/upgrades.js 到位后只换数据源
+// 卡表与规则读 data/upgrades.js（含 LEVEL_UP_RULES），业务层不出现权重/阈值魔法数字
 
 function createUpgrade(options) {
   const player = options.player;
   const stats = options.stats;
-  const cards = options.cards || tuning.upgrades;
-  const config = options.config || tuning.upgrade;
-  const expConfig = options.expConfig || tuning.exp;
+  const cards = options.cards || tables.cards;
+  const rules = options.rules || tables.rules;
+  const character = tables.character(options.characterId || 'aira');
   const rng = options.rng || Math.random;
-  const weaponId = options.weaponId || tuning.weapon.currentId;
+  const weaponId = options.weaponId || character.initialWeapon;
   const onOpen = options.onOpen;
+  const levelCurve = rules.levelCurve;
 
   const state = {
     level: 1,
     exp: 0,
-    expToNext: expConfig.baseNeed,
+    expToNext: levelCurve.base,
     totalExp: 0,
     active: false,
     offered: [],
@@ -56,7 +58,7 @@ function createUpgrade(options) {
   }
 
   function rollRarity() {
-    const weights = config.rarityWeights;
+    const weights = rules.rarityWeights;
     const roll = rng() * 100;
     if (roll < weights.common) return 'common';
     if (roll < weights.common + weights.rare) return 'rare';
@@ -72,12 +74,12 @@ function createUpgrade(options) {
     if (pool.length === 0) return offer;
 
     // 保底：连续多次没见到稀有及以上，先塞一张稀有/史诗
-    if (state.pityCounter >= config.pityThreshold) {
+    if (state.pityCounter >= rules.pity.missThreshold) {
       const high = pool.filter(function (card) { return card.rarity !== 'common'; });
       if (high.length > 0) offer.push(pickWeighted(high));
     }
 
-    while (offer.length < config.offerCount && offer.length < pool.length) {
+    while (offer.length < rules.draw.cardCount && offer.length < pool.length) {
       const rarity = rollRarity();
       let list = pool.filter(function (card) {
         return card.rarity === rarity && offer.indexOf(card) < 0;
@@ -90,7 +92,7 @@ function createUpgrade(options) {
       offer.push(pickWeighted(list));
     }
 
-    // 至少 1 张与当前武器相关，避免三个废选项
+    // 至少 1 张与当前武器相关（武器升级卡 / 核心），避免三个废选项
     let hasWeapon = false;
     for (let i = 0; i < offer.length; i++) {
       if (offer[i].requireWeapon === weaponId) hasWeapon = true;
@@ -100,7 +102,7 @@ function createUpgrade(options) {
         return card.requireWeapon === weaponId && offer.indexOf(card) < 0;
       });
       if (related.length > 0) {
-        if (offer.length >= config.offerCount) offer[offer.length - 1] = pickWeighted(related);
+        if (offer.length >= rules.draw.cardCount) offer[offer.length - 1] = pickWeighted(related);
         else offer.push(pickWeighted(related));
       }
     }
@@ -132,19 +134,23 @@ function createUpgrade(options) {
     while (state.exp >= state.expToNext) {
       state.exp -= state.expToNext;
       state.level += 1;
-      state.expToNext = expConfig.baseNeed + expConfig.needPerLevel * (state.level - 1);
+      state.expToNext = levelCurve.base + levelCurve.step * (state.level - 1);
       openOffer();
       if (state.active) return; // 选完再继续结算剩余经验
     }
   }
 
-  function dropExp(x, y) {
-    state.gems.push({ x: x, y: y, value: expConfig.gemValue });
+  function dropExp(x, y, value) {
+    state.gems.push({ x: x, y: y, value: typeof value === 'number' ? value : 1 });
+  }
+
+  function pickupRadius() {
+    return character.base.pickupRadius * (1 + stats.values.pickupPct);
   }
 
   function updateGems(dt) {
     const playerState = player.state;
-    const radius = expConfig.pickupRadius * (1 + stats.values.pickupRadiusPct);
+    const radius = pickupRadius();
     const list = state.gems;
     for (let i = list.length - 1; i >= 0; i--) {
       const gem = list[i];
@@ -153,7 +159,7 @@ function createUpgrade(options) {
       let distance = Math.sqrt(dx * dx + dy * dy) || 0.0001;
 
       if (distance <= radius) {
-        const step = Math.min(expConfig.attractSpeed * dt, distance);
+        const step = Math.min(tuning.exp.attractSpeed * dt, distance);
         gem.x += (dx / distance) * step;
         gem.y += (dy / distance) * step;
         dx = playerState.x - gem.x;
@@ -161,7 +167,7 @@ function createUpgrade(options) {
         distance = Math.sqrt(dx * dx + dy * dy);
       }
 
-      if (distance <= playerState.radius + expConfig.collectPadding) {
+      if (distance <= playerState.radius + tuning.exp.collectPadding) {
         state.exp += gem.value;
         state.totalExp += gem.value;
         state.gemsCollected += 1;
@@ -170,12 +176,30 @@ function createUpgrade(options) {
     }
   }
 
+  function applyWeaponLevel(amount) {
+    const weapon = tables.weapon(weaponId);
+    if (!weapon || !weapon.levelGain) return;
+    const gain = weapon.levelGain;
+    stats.values.weaponLevel += amount;
+    stats.add({
+      dmgPct: gain.dmgPctPerLevel * amount,
+      attackSpeedPct: gain.attackSpeedPctPerLevel * amount
+    });
+  }
+
   function applyCard(card) {
     stats.add(card.apply);
-    if (card.apply.maxHpAdd) player.addMaxHp(card.apply.maxHpAdd);
-    if (card.apply.shieldAdd) player.addShield(card.apply.shieldAdd);
-    if (card.apply.core && state.cores.indexOf(card.apply.core) < 0) {
-      state.cores.push(card.apply.core);
+    if (card.apply.maxHpAdd) {
+      player.addMaxHp(card.apply.maxHpAdd, card.apply.healOnPick);
+    }
+    if (card.apply.shieldAdd) {
+      player.addShield(card.apply.shieldAdd);
+    }
+    if (card.apply.weaponLevelAdd) {
+      applyWeaponLevel(card.apply.weaponLevelAdd);
+    }
+    if (card.isCore && state.cores.indexOf(card.requireWeapon) < 0) {
+      state.cores.push(card.requireWeapon);
     }
   }
 
@@ -232,7 +256,8 @@ function createUpgrade(options) {
     update: update,
     dropExp: dropExp,
     choose: choose,
-    nearestGem: nearestGem
+    nearestGem: nearestGem,
+    pickupRadius: pickupRadius
   };
 }
 

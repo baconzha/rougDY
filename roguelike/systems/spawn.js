@@ -1,8 +1,9 @@
 'use strict';
 
 const tuning = require('../core/tuning');
+const tables = require('../core/tables');
 
-// CD-03 调试刷怪：只用于验证战斗闭环；正式波次表（data/waves.js）在后续任务替换
+// CD-03 调试刷怪：只用于验证战斗闭环；正式波次表（data/waves.js）在 CD-08 接入
 
 function createSpawner(options) {
   const combat = options.combat;
@@ -10,7 +11,7 @@ function createSpawner(options) {
   const width = options.width;
   const height = options.height;
   const config = tuning.spawn;
-  const radius = tuning.enemy.crawler.radius;
+  const radius = tables.enemy('crawler').radius;
 
   let timer = 0;
   let spawned = 0;
@@ -35,7 +36,7 @@ function createSpawner(options) {
       const dx = point.x - player.state.x;
       const dy = point.y - player.state.y;
       // 夹到场地内后可能贴脸，重试，避免刷在玩家身上
-      if (dx * dx + dy * dy > 120 * 120) break;
+      if (dx * dx + dy * dy > config.minPlayerDistance * config.minPlayerDistance) break;
     }
     combat.spawnEnemy(point.x, point.y, 'crawler');
     spawned += 1;

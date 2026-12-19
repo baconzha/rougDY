@@ -1,24 +1,28 @@
 'use strict';
 
 const tuning = require('../core/tuning');
+const tables = require('../core/tables');
 
 // 虚空爬虫：朝玩家直线移动，不做绕行；到达接触距离后停住，避免与玩家重叠
+// 数值全部来自 data/enemies.js
 
 let nextId = 1;
 
 function createEnemy(options) {
   const type = options.type || 'crawler';
-  const config = tuning.enemy[type];
-  const maxHp = options.hp || config.hp;
+  const def = tables.enemy(type);
+  const maxHp = options.hp || def.hp;
 
   const state = {
     id: nextId++,
     type: type,
     x: options.x,
     y: options.y,
-    radius: config.radius,
-    speed: config.speed,
-    contactDamage: config.contactDamage,
+    radius: def.radius,
+    speed: def.speed,
+    contactDamage: def.contactDmg,
+    exp: def.exp,
+    coin: def.coin,
     hp: maxHp,
     maxHp: maxHp,
     dead: false,
@@ -29,7 +33,7 @@ function createEnemy(options) {
     facingY: 0
   };
 
-  function update(dt, targetX, targetY) {
+  function update(dt, targetX, targetY, targetRadius) {
     if (state.hitFlash > 0) state.hitFlash = Math.max(0, state.hitFlash - dt);
     if (state.slowTimer > 0) {
       state.slowTimer = Math.max(0, state.slowTimer - dt);
@@ -44,7 +48,7 @@ function createEnemy(options) {
       state.facingY = dy / distance;
     }
 
-    const stopDistance = state.radius + tuning.player.radius;
+    const stopDistance = state.radius + (targetRadius || 0);
     if (distance > stopDistance) {
       const speed = state.speed * state.slowFactor;
       const step = Math.min(speed * dt, distance - stopDistance);
@@ -62,7 +66,7 @@ function createEnemy(options) {
   function takeDamage(amount) {
     if (state.dead) return false;
     state.hp = Math.max(0, state.hp - amount);
-    state.hitFlash = 0.12;
+    state.hitFlash = tuning.combat.enemyHitFlash;
     if (state.hp === 0) {
       state.dead = true;
       return true;
