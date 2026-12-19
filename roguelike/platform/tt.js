@@ -32,10 +32,59 @@ function onHide(handler) {
   ttApi().onHide(handler);
 }
 
+function onTouchStart(handler) {
+  ttApi().onTouchStart(handler);
+}
+
+function onTouchMove(handler) {
+  ttApi().onTouchMove(handler);
+}
+
+function onTouchEnd(handler) {
+  ttApi().onTouchEnd(handler);
+}
+
+function onTouchCancel(handler) {
+  ttApi().onTouchCancel(handler);
+}
+
+// 开发者工具键盘调试：优先 tt.onKeyDown，没有就退回全局 keydown
+function onKeyDown(handler) {
+  const api = ttApi();
+  if (api && typeof api.onKeyDown === 'function') {
+    api.onKeyDown(handler);
+    return;
+  }
+  if (typeof globalThis.addEventListener === 'function') {
+    globalThis.addEventListener('keydown', function (event) {
+      handler({ key: event.key, code: event.code });
+    });
+  }
+}
+
+function onKeyUp(handler) {
+  const api = ttApi();
+  if (api && typeof api.onKeyUp === 'function') {
+    api.onKeyUp(handler);
+    return;
+  }
+  if (typeof globalThis.addEventListener === 'function') {
+    globalThis.addEventListener('keyup', function (event) {
+      handler({ key: event.key, code: event.code });
+    });
+  }
+}
+
 module.exports = {
   getSystemInfo: getSystemInfo,
   createCanvas: createCanvas,
   requestFrame: requestFrame,
   onShow: onShow,
-  onHide: onHide
+  onHide: onHide,
+  onTouchStart: onTouchStart,
+  onTouchMove: onTouchMove,
+  onTouchEnd: onTouchEnd,
+  onTouchCancel: onTouchCancel,
+  onKeyDown: onKeyDown,
+  onKeyUp: onKeyUp
 };

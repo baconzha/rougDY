@@ -18,8 +18,16 @@ function createViewport(canvas) {
   };
 }
 
+function toLogical(viewport, clientX, clientY) {
+  return {
+    x: (clientX - viewport.offsetX) / viewport.scale,
+    y: (clientY - viewport.offsetY) / viewport.scale
+  };
+}
+
 module.exports = {
   DESIGN_WIDTH: DESIGN_WIDTH,
   DESIGN_HEIGHT: DESIGN_HEIGHT,
-  createViewport: createViewport
+  createViewport: createViewport,
+  toLogical: toLogical
 };

@@ -11,6 +11,21 @@ const state = {
   fps: 0,
   paused: false,
   run: null,
+  player: {
+    x: 0,
+    y: 0,
+    moveX: 0,
+    moveY: 0,
+    dashCd: 0,
+    invincible: 0,
+    dashing: false
+  },
+  input: {
+    joystickActive: false,
+    dirX: 0,
+    dirY: 0,
+    strength: 0
+  },
   lastEvents: [],
   ads: { placement: null, lastResult: null },
   save: null
