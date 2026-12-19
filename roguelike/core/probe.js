@@ -112,6 +112,19 @@ const state = {
     updateMs: 0,
     maxUpdateMs: 0
   },
+  weapon: {
+    id: '',
+    name: '',
+    mode: 'projectile',
+    level: 1,
+    damage: 0,
+    interval: 0,
+    count: 0,
+    range: 0,
+    pierce: 0,
+    radius: 0,
+    levels: {}
+  },
   input: {
     joystickActive: false,
     dirX: 0,

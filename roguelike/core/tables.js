@@ -17,6 +17,7 @@ function findById(list, id) {
 module.exports = {
   character: function (id) { return findById(characters, id); },
   weapon: function (id) { return findById(weapons, id); },
+  weaponList: weapons,
   enemy: function (id) { return findById(enemies, id); },
   cards: upgrades,
   rules: upgrades.LEVEL_UP_RULES,

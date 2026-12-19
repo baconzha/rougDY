@@ -4,6 +4,7 @@ const tuning = require('../core/tuning');
 const tables = require('../core/tables');
 const probe = require('../core/probe');
 const createPool = require('../core/pool').createPool;
+const createWeapons = require('./weapons').createWeapons;
 
 // 经验拾取 + 升级三选一：等级曲线、卡池（稀有度/保底/满层移除）、选卡生效
 // 卡表与规则读 data/upgrades.js（含 LEVEL_UP_RULES），业务层不出现权重/阈值魔法数字
@@ -15,7 +16,10 @@ function createUpgrade(options) {
   const rules = options.rules || tables.rules;
   const character = tables.character(options.characterId || 'aira');
   const rng = options.rng || Math.random;
-  const weaponId = options.weaponId || character.initialWeapon;
+  const weapons = options.weapons || createWeapons({
+    stats: stats,
+    characterId: options.characterId
+  });
   const onOpen = options.onOpen;
   const levelCurve = rules.levelCurve;
   const gemPool = createPool('gems', tuning.pool.gems, function () {
@@ -51,7 +55,7 @@ function createUpgrade(options) {
   }
 
   function isWeaponAllowed(card) {
-    return !card.requireWeapon || card.requireWeapon === weaponId;
+    return !card.requireWeapon || card.requireWeapon === weapons.state.currentId;
   }
 
   function pickWeighted(list) {
@@ -103,11 +107,11 @@ function createUpgrade(options) {
     // 至少 1 张与当前武器相关（武器升级卡 / 核心），避免三个废选项
     let hasWeapon = false;
     for (let i = 0; i < offer.length; i++) {
-      if (offer[i].requireWeapon === weaponId) hasWeapon = true;
+      if (offer[i].requireWeapon === weapons.state.currentId) hasWeapon = true;
     }
     if (!hasWeapon) {
       const related = pool.filter(function (card) {
-        return card.requireWeapon === weaponId && offer.indexOf(card) < 0;
+        return card.requireWeapon === weapons.state.currentId && offer.indexOf(card) < 0;
       });
       if (related.length > 0) {
         if (offer.length >= rules.draw.cardCount) offer[offer.length - 1] = pickWeighted(related);
@@ -209,16 +213,6 @@ function createUpgrade(options) {
     }
   }
 
-  function applyWeaponLevel(amount) {
-    const weapon = tables.weapon(weaponId);
-    if (!weapon || !weapon.levelGain) return;
-    const gain = weapon.levelGain;
-    stats.add({
-      dmgPct: gain.dmgPctPerLevel * amount,
-      attackSpeedPct: gain.attackSpeedPctPerLevel * amount
-    });
-  }
-
   function applyCard(card) {
     stats.add(card.apply);
     if (card.apply.maxHpAdd) {
@@ -227,8 +221,10 @@ function createUpgrade(options) {
     if (card.apply.shieldAdd) {
       player.addShield(card.apply.shieldAdd);
     }
+    // 武器升级卡只加对应武器的等级，Lv 成长由 weapons.js 按表换算
     if (card.apply.weaponLevelAdd) {
-      applyWeaponLevel(card.apply.weaponLevelAdd);
+      const targetId = card.requireWeapon || weapons.state.currentId;
+      for (let i = 0; i < card.apply.weaponLevelAdd; i++) weapons.levelUp(targetId);
     }
     if (card.isCore && state.cores.indexOf(card.requireWeapon) < 0) {
       state.cores.push(card.requireWeapon);

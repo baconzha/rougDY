@@ -12,6 +12,7 @@ const createInput = require('./input').createInput;
 const createStats = require('../systems/stats').createStats;
 const createPlayer = require('../entities/player').createPlayer;
 const createCombat = require('../systems/combat').createCombat;
+const createWeapons = require('../systems/weapons').createWeapons;
 const createUpgrade = require('../systems/upgrade').createUpgrade;
 const createSpawner = require('../systems/spawn').createSpawner;
 const combatScene = require('./combat_scene');
@@ -28,7 +29,6 @@ function createApp() {
   const ctx = canvas.getContext('2d');
   const viewport = screen.createViewport(canvas);
   const character = tables.character('aira');
-  const weaponId = character.initialWeapon;
   const stats = createStats();
   const player = createPlayer({
     width: viewport.width,
@@ -36,6 +36,7 @@ function createApp() {
     stats: stats,
     characterId: character.id
   });
+  const weapons = createWeapons({ stats: stats, characterId: character.id });
   const input = createInput({
     toLogical: function (clientX, clientY) {
       return screen.toLogical(viewport, clientX, clientY);
@@ -46,7 +47,7 @@ function createApp() {
     player: player,
     stats: stats,
     characterId: character.id,
-    weaponId: weaponId,
+    weapons: weapons,
     onOpen: function () {
       input.reset(); // 三选一期间不接受摇杆输入
     }
@@ -55,7 +56,7 @@ function createApp() {
     player: player,
     stats: stats,
     characterId: character.id,
-    weaponId: weaponId,
+    weapons: weapons,
     onKill: function (x, y, exp) {
       upgrade.dropExp(x, y, exp);
     }
@@ -71,8 +72,15 @@ function createApp() {
     joystick: input.getJoystick(),
     combat: combat.state,
     upgrade: upgrade.state,
+    weapons: weapons,
     stats: stats
   };
+
+  // 调试切换武器：1/2/3 对应 data/weapons.js 顺序；正式获取/切换按 4.3 后续接
+  const weaponKeys = {};
+  for (let i = 0; i < tables.weaponList.length; i++) {
+    weaponKeys[String(i + 1)] = tables.weaponList[i].id;
+  }
 
   // 实体快照：对象池复用，避免每帧 new 一堆对象
   function syncList(target, source, copy) {
@@ -241,6 +249,21 @@ function createApp() {
       }
     }
 
+    const attack = combat.weapons.getAttack();
+    RG.weapon.id = attack.id;
+    RG.weapon.name = attack.name;
+    RG.weapon.mode = attack.mode;
+    RG.weapon.level = attack.level;
+    RG.weapon.damage = Math.round(attack.damage * 100) / 100;
+    RG.weapon.interval = Math.round(attack.interval * 10000) / 10000;
+    RG.weapon.count = attack.count;
+    RG.weapon.range = attack.range;
+    RG.weapon.pierce = attack.pierce;
+    RG.weapon.radius = attack.radius;
+    for (const id in weapons.state.levels) {
+      RG.weapon.levels[id] = weapons.state.levels[id];
+    }
+
     syncEntities();
     syncPerfStats();
   }
@@ -308,9 +331,14 @@ function createApp() {
     if (upgrade.state.active) return;
     input.handleTouchEnd(event);
   });
-  // 三选一期间键盘同样拦截，避免面板里按方向键让角色恢复后自己走
+  // 三选一期间键盘同样拦截；其余时间 1/2/3 是武器调试切换
   platform.onKeyDown(function (event) {
     if (upgrade.state.active) return;
+    const key = String(event.key || '');
+    if (weaponKeys[key]) {
+      combat.setWeapon(weaponKeys[key]);
+      return;
+    }
     input.handleKeyDown(event);
   });
   platform.onKeyUp(function (event) {

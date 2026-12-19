@@ -205,12 +205,30 @@ function drawHud(ctx, w, h, state, world, alpha) {
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(232, 246, 255, 0.55)';
   ctx.font = '22px sans-serif';
-  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 372);
+  ctx.fillText(
+    '武器 ' + state.weapon.name + ' Lv' + state.weapon.level +
+    '   伤害 ' + state.weapon.damage +
+    '   ' + (state.weapon.mode === 'orbit' ? '半径 ' + state.weapon.radius : '射程 ' + state.weapon.range) +
+    '   1/2/3 调试切换',
+    w / 2, 372
+  );
+  ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 404);
 
   ctx.fillStyle = 'rgba(232, 246, 255, 0.5)';
   ctx.font = '20px sans-serif';
   ctx.fillText('fixed 1/60 · alpha ' + alpha.toFixed(2), w / 2, h - 40);
   ctx.textAlign = 'left';
+}
+
+function drawWeaponAura(ctx, player, weapon) {
+  if (weapon.mode !== 'orbit' || weapon.radius <= 0) return;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, weapon.radius, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(124, 255, 107, 0.06)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(124, 255, 107, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
 
 function render(ctx, viewport, state, world, alpha) {
@@ -227,6 +245,7 @@ function render(ctx, viewport, state, world, alpha) {
   drawGems(ctx, world.upgrade.gems);
   drawEnemies(ctx, world.combat.enemies);
   drawBullets(ctx, world.combat.bullets);
+  drawWeaponAura(ctx, world.player, state.weapon);
   drawPlayer(ctx, world.player);
   drawDamageNumbers(ctx, world.combat.damageNumbers);
   drawDashButton(ctx, world.player);
