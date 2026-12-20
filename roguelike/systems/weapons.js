@@ -13,8 +13,10 @@ function createWeapons(options) {
 
   const state = {
     currentId: character.initialWeapon,
-    levels: {}
+    levels: {},
+    speedCapped: false
   };
+  let warnedSpeedCap = false;
   for (let i = 0; i < defs.length; i++) state.levels[defs[i].id] = 1;
 
   // 复用同一个对象，避免每次开火都新建
@@ -29,7 +31,8 @@ function createWeapons(options) {
     range: 0,
     pierce: 0,
     spreadRad: 0,
-    radius: 0
+    radius: 0,
+    chain: 0
   };
 
   function levelOf(id) {
@@ -66,14 +69,27 @@ function createWeapons(options) {
     attack.damage = def.attack.damage *
       (1 + gain.dmgPctPerLevel * grow) *
       (1 + (stats.values.dmgPct || 0));
-    attack.interval = Math.max(0.05, def.attack.interval *
-      (1 - gain.attackSpeedPctPerLevel * grow) *
-      (1 - (stats.values.attackSpeedPct || 0)));
+
+    // 攻速：武器等级内加算，跨来源（等级 × 卡牌）乘算；总加成钳制在 +80%（间隔系数 ≥ 0.2）
+    const levelSpeed = 1 - gain.attackSpeedPctPerLevel * grow;
+    const cardSpeed = Math.min(Math.max(stats.values.attackSpeedPct || 0, 0), 0.8);
+    let speedFactor = levelSpeed * (1 - cardSpeed);
+    if (speedFactor < 0.2) {
+      speedFactor = 0.2;
+      state.speedCapped = true;
+      if (!warnedSpeedCap) {
+        warnedSpeedCap = true;
+        console.warn('攻速加成超过 +80%，已按上限钳制');
+      }
+    }
+    attack.interval = Math.max(0.05, def.attack.interval * speedFactor);
     attack.count = def.attack.count + Math.round(stats.values.projectileAdd || 0);
     attack.range = def.attack.range;
     attack.pierce = def.attack.pierce + Math.round(stats.values.pierceAdd || 0);
     attack.spreadRad = def.attack.spreadDeg * Math.PI / 180;
     attack.radius = def.attack.radius;
+    // 链击接口：基础 0，pierce 每层 +1（雷暴 2 在 CD-07 进化接入）
+    attack.chain = (def.attack.chain || 0) + Math.round(stats.values.pierceAdd || 0);
     return attack;
   }
 

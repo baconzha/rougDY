@@ -208,8 +208,7 @@ function drawHud(ctx, w, h, state, world, alpha) {
   ctx.fillText(
     '武器 ' + state.weapon.name + ' Lv' + state.weapon.level +
     '   伤害 ' + state.weapon.damage +
-    '   ' + (state.weapon.mode === 'orbit' ? '半径 ' + state.weapon.radius : '射程 ' + state.weapon.range) +
-    '   1/2/3 调试切换',
+    '   ' + (state.weapon.mode === 'orbit' ? '半径 ' + state.weapon.radius : '射程 ' + state.weapon.range),
     w / 2, 372
   );
   ctx.fillText('WASD / 方向键移动 · 空格冲刺 · 自动索敌开火', w / 2, 404);

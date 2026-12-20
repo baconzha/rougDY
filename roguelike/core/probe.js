@@ -112,6 +112,10 @@ const state = {
     updateMs: 0,
     maxUpdateMs: 0
   },
+  // 调试开关（默认全关）：console 里可直接改 __RG.debug.*，不作为玩家功能
+  debug: {
+    weaponSwitch: false
+  },
   weapon: {
     id: '',
     name: '',
@@ -123,6 +127,8 @@ const state = {
     range: 0,
     pierce: 0,
     radius: 0,
+    chain: 0,
+    speedCapped: false,
     levels: {}
   },
   input: {

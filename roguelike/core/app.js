@@ -260,6 +260,8 @@ function createApp() {
     RG.weapon.range = attack.range;
     RG.weapon.pierce = attack.pierce;
     RG.weapon.radius = attack.radius;
+    RG.weapon.chain = attack.chain;
+    RG.weapon.speedCapped = weapons.state.speedCapped;
     for (const id in weapons.state.levels) {
       RG.weapon.levels[id] = weapons.state.levels[id];
     }
@@ -331,12 +333,12 @@ function createApp() {
     if (upgrade.state.active) return;
     input.handleTouchEnd(event);
   });
-  // 三选一期间键盘同样拦截；其余时间 1/2/3 是武器调试切换
+  // 三选一期间键盘拦截；1/2/3 只在 __RG.debug.weaponSwitch 打开时作为调试切换
   platform.onKeyDown(function (event) {
     if (upgrade.state.active) return;
     const key = String(event.key || '');
     if (weaponKeys[key]) {
-      combat.setWeapon(weaponKeys[key]);
+      if (RG.debug && RG.debug.weaponSwitch === true) combat.setWeapon(weaponKeys[key]);
       return;
     }
     input.handleKeyDown(event);
