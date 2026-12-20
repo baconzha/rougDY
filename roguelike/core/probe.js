@@ -21,6 +21,7 @@ const state = {
     shield: 0,
     shieldMax: 0,
     dashCd: 0,
+    dashCdMax: 0,
     invincible: 0,
     dashing: false
   },
@@ -128,6 +129,10 @@ const state = {
     pierce: 0,
     radius: 0,
     chain: 0,
+    spreadDeg: 0,
+    maxLevel: 5,
+    cooldown: 0,
+    cooldownPct: 0,
     speedCapped: false,
     levels: {}
   },

@@ -53,6 +53,8 @@ function createGrid(options) {
     let maxY = Math.floor((y + search) / cellSize);
     if (minX < 0) minX = 0;
     if (minY < 0) minY = 0;
+    if (minX >= cols) minX = cols - 1;
+    if (minY >= rows) minY = rows - 1;
     if (maxX >= cols) maxX = cols - 1;
     if (maxY >= rows) maxY = rows - 1;
 

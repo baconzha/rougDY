@@ -29,6 +29,7 @@ function createPlayer(options) {
     shieldTimer: 0,
     hurtFlash: 0,
     dashCd: 0,
+    dashCdMax: base.dashCooldown,
     invincible: 0,
     dashing: false,
     dashLeft: 0,

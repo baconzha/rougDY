@@ -27,7 +27,7 @@ function createCombat(options) {
   const bulletPool = createPool('bullets', tuning.pool.bullets, function () {
     return {
       x: 0, y: 0, dirX: 0, dirY: 0, speed: 0, radius: 0,
-      damage: 0, pierceLeft: 0, hitIds: [], life: 0
+      damage: 0, pierceLeft: 0, hitIds: [], distanceLeft: 0, traveled: 0
     };
   });
   const numberPool = createPool('damageNumbers', tuning.pool.damageNumbers, function () {
@@ -59,6 +59,9 @@ function createCombat(options) {
     firstKillAt: null,
     bulletRange: 0,
     weaponRange: 0,
+    cooldown: 0,
+    cooldownPct: 0,
+    attackInterval: 0,
     weaponId: weapons.state.currentId,
     pools: {
       enemies: enemyPool.stats,
@@ -139,7 +142,8 @@ function createCombat(options) {
     const step = attack.spreadRad > 0 && count > 1
       ? attack.spreadRad / (count - 1)
       : tuning.projectile.multishotSpread;
-    const bulletLife = (attack.range - muzzleDistance) / tuning.projectile.speed;
+    // 枪口偏移算进射程预算：子弹从枪口飞到表值射程即回收，总射程不再多出枪口段
+    const budget = Math.max(0, attack.range - muzzleDistance);
     let created = 0;
     for (let i = 0; i < count; i++) {
       const bullet = bulletPool.acquire();
@@ -156,7 +160,8 @@ function createCombat(options) {
       bullet.damage = attack.damage;
       bullet.pierceLeft = attack.pierce;
       bullet.hitIds.length = 0;
-      bullet.life = bulletLife;
+      bullet.traveled = 0;
+      bullet.distanceLeft = budget;
       state.bullets.push(bullet);
       created += 1;
     }
@@ -164,12 +169,16 @@ function createCombat(options) {
   }
 
   // 环绕武器：以玩家为圆心，每个 interval 对半径内的敌人结算一次
+  // 索敌与结算统一用「圆心距 ≤ radius」，避免网格按体积判定多出 enemy.radius
   function orbitStrike(attack) {
     const playerState = player.state;
     const count = grid.queryCircle(playerState.x, playerState.y, attack.radius, areaQuery);
     for (let i = 0; i < count; i++) {
       const enemy = areaQuery[i];
       if (enemy.state.dead) continue;
+      const dx = enemy.state.x - playerState.x;
+      const dy = enemy.state.y - playerState.y;
+      if (dx * dx + dy * dy > attack.radius * attack.radius) continue;
       const crit = rng() < character.base.critRate + valueOf('critRateAdd');
       const damage = Math.round(attack.damage * (crit ? character.base.critMultiplier : 1));
       damageEnemy(enemy, damage);
@@ -219,9 +228,12 @@ function createCombat(options) {
     const list = state.bullets;
     for (let i = list.length - 1; i >= 0; i--) {
       const bullet = list[i];
-      bullet.x += bullet.dirX * bullet.speed * dt;
-      bullet.y += bullet.dirY * bullet.speed * dt;
-      bullet.life -= dt;
+      // 按剩余射程步进，最后一帧不会越过表值射程
+      const step = Math.min(bullet.speed * dt, bullet.distanceLeft);
+      bullet.x += bullet.dirX * step;
+      bullet.y += bullet.dirY * step;
+      bullet.traveled += step;
+      bullet.distanceLeft -= step;
 
       let consumed = false;
       const count = grid.queryCircle(bullet.x, bullet.y, bullet.radius, bulletQuery);
@@ -240,7 +252,10 @@ function createCombat(options) {
         }
       }
 
-      if (consumed || bullet.life <= 0) {
+      if (consumed || bullet.distanceLeft <= tuning.epsilon) {
+        if (!consumed) {
+          state.bulletRange = Math.round(muzzleDistance + bullet.traveled);
+        }
         bulletPool.release(bullet);
         list.splice(i, 1);
       }
@@ -290,22 +305,34 @@ function createCombat(options) {
     }
   }
 
+  function syncCooldown() {
+    state.cooldown = fireTimer;
+    state.cooldownPct = state.attackInterval > 0
+      ? Math.min(1, Math.max(0, fireTimer / state.attackInterval))
+      : 0;
+  }
+
   function updateWeapon(dt) {
     fireTimer -= dt;
+    if (fireTimer < 0) fireTimer = 0;
+    syncCooldown();
     if (fireTimer > 0) return;
 
     const attack = weapons.getAttack();
-    state.weaponRange = attack.range;
-    state.bulletRange = attack.range; // 枪口偏移已并入预算，总射程 = 表值
+    const isOrbit = attack.mode === 'orbit';
+    state.weaponRange = isOrbit ? attack.radius : attack.range;
+    state.bulletRange = state.weaponRange;
     state.weaponId = weapons.state.currentId;
+    state.attackInterval = attack.interval;
 
-    if (attack.mode === 'orbit') {
+    if (isOrbit) {
       if (!nearestEnemy(attack.radius)) {
         fireTimer = 0; // 半径内没怪就不空转
         return;
       }
       orbitStrike(attack);
       fireTimer = attack.interval;
+      syncCooldown();
       return;
     }
 
@@ -316,6 +343,7 @@ function createCombat(options) {
     }
     fire(target, attack);
     fireTimer = attack.interval;
+    syncCooldown();
   }
 
   // 调试/正式入口都走这里切武器：立即刷新探针用的射程字段
@@ -323,9 +351,12 @@ function createCombat(options) {
     if (!weapons.setWeapon(id)) return false;
     state.weaponId = id;
     const attack = weapons.getAttack();
-    state.weaponRange = attack.range;
-    state.bulletRange = attack.range;
+    const isOrbit = attack.mode === 'orbit';
+    state.weaponRange = isOrbit ? attack.radius : attack.range;
+    state.bulletRange = state.weaponRange;
+    state.attackInterval = attack.interval;
     fireTimer = 0;
+    syncCooldown();
     return true;
   }
 

@@ -118,7 +118,7 @@ function drawJoystick(ctx, joystick) {
 
 function drawDashButton(ctx, player) {
   const button = tuning.dashButton;
-  const ratio = Math.max(0, Math.min(1, player.dashCd / tuning.dash.cooldown));
+  const ratio = Math.max(0, Math.min(1, player.dashCd / (player.dashCdMax || 1)));
 
   ctx.beginPath();
   ctx.arc(button.x, button.y, button.radius, 0, Math.PI * 2);

@@ -31,8 +31,10 @@ function createWeapons(options) {
     range: 0,
     pierce: 0,
     spreadRad: 0,
+    spreadDeg: 0,
     radius: 0,
-    chain: 0
+    chain: 0,
+    maxLevel: 5
   };
 
   function levelOf(id) {
@@ -82,14 +84,21 @@ function createWeapons(options) {
         console.warn('攻速加成超过 +80%，已按上限钳制');
       }
     }
+    const isOrbit = def.attack.mode === 'orbit';
+    const projectileAdd = Math.round(stats.values.projectileAdd || 0);
+    const pierceAdd = Math.round(stats.values.pierceAdd || 0);
+    const arcChainAdd = Math.round(stats.values.arcChainAdd || 0);
     attack.interval = Math.max(0.05, def.attack.interval * speedFactor);
-    attack.count = def.attack.count + Math.round(stats.values.projectileAdd || 0);
+    // 弹道武器加弹数；环绕武器不吃弹数，改由 multishot 卡的 arcRadiusPct 转成半径
+    attack.count = isOrbit ? 1 : def.attack.count + projectileAdd;
     attack.range = def.attack.range;
-    attack.pierce = def.attack.pierce + Math.round(stats.values.pierceAdd || 0);
-    attack.spreadRad = def.attack.spreadDeg * Math.PI / 180;
-    attack.radius = def.attack.radius;
-    // 链击接口：基础 0，pierce 每层 +1（雷暴 2 在 CD-07 进化接入）
-    attack.chain = (def.attack.chain || 0) + Math.round(stats.values.pierceAdd || 0);
+    attack.pierce = isOrbit ? 0 : def.attack.pierce + pierceAdd;
+    attack.spreadDeg = def.attack.spreadDeg || 0;
+    attack.spreadRad = attack.spreadDeg * Math.PI / 180;
+    attack.radius = (def.attack.radius || 0) * (1 + (stats.values.arcRadiusPct || 0));
+    // 链击：pierce 在环绕模式下按每层 +1 转成链击；有显式 arcChainAdd 时以卡面为准，避免重复累加
+    attack.chain = (def.attack.chain || 0) + (isOrbit ? (arcChainAdd || pierceAdd) : 0);
+    attack.maxLevel = def.maxLevel;
     return attack;
   }
 

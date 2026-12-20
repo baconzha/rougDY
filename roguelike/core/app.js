@@ -160,6 +160,7 @@ function createApp() {
     RG.player.moveX = state.moveX;
     RG.player.moveY = state.moveY;
     RG.player.dashCd = state.dashCd;
+    RG.player.dashCdMax = state.dashCdMax;
     RG.player.invincible = state.invincible;
     RG.player.dashing = state.dashing;
     RG.player.hp = state.hp;
@@ -257,10 +258,14 @@ function createApp() {
     RG.weapon.damage = Math.round(attack.damage * 100) / 100;
     RG.weapon.interval = Math.round(attack.interval * 10000) / 10000;
     RG.weapon.count = attack.count;
-    RG.weapon.range = attack.range;
+    RG.weapon.range = combat.state.weaponRange;
     RG.weapon.pierce = attack.pierce;
     RG.weapon.radius = attack.radius;
     RG.weapon.chain = attack.chain;
+    RG.weapon.spreadDeg = attack.spreadDeg;
+    RG.weapon.maxLevel = attack.maxLevel;
+    RG.weapon.cooldown = Math.round(combat.state.cooldown * 1000) / 1000;
+    RG.weapon.cooldownPct = Math.round(combat.state.cooldownPct * 1000) / 1000;
     RG.weapon.speedCapped = weapons.state.speedCapped;
     for (const id in weapons.state.levels) {
       RG.weapon.levels[id] = weapons.state.levels[id];
