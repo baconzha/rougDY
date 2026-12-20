@@ -25,6 +25,7 @@ function createEnemy() {
     hitFlash: 0,
     slowTimer: 0,
     slowFactor: 1,
+    effectTick: -1,
     facingX: 0,
     facingY: 0
   };
@@ -47,6 +48,7 @@ function createEnemy() {
     state.hitFlash = 0;
     state.slowTimer = 0;
     state.slowFactor = 1;
+    state.effectTick = -1;
     state.facingX = 0;
     state.facingY = 0;
   }

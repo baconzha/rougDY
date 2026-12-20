@@ -43,11 +43,13 @@ function createCombat(options) {
 
   const bulletQuery = [];
   const areaQuery = [];
+  const effectQuery = []; // 爆炸单独用一份，避免覆盖正在遍历的电弧/接触候选
 
   const state = {
     enemies: [],
     bullets: [],
     damageNumbers: [],
+    tick: 0,
     kills: 0,
     spawned: 0,
     bulletsFired: 0,
@@ -185,6 +187,7 @@ function createCombat(options) {
       state.lastDamage = damage;
       state.lastCrit = crit;
       addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
+      rollHitEffects(enemy, damage); // 电弧 AOE 算命中，爆炸/冰冻全额触发
     }
   }
 
@@ -198,12 +201,25 @@ function createCombat(options) {
   function explode(enemy, hitDamage) {
     const radius = valueOf('explosiveRadius');
     const damage = Math.round(hitDamage * valueOf('explosiveDmgPct'));
-    const count = grid.queryCircle(enemy.state.x, enemy.state.y, radius, areaQuery);
+    const count = grid.queryCircle(enemy.state.x, enemy.state.y, radius, effectQuery);
     for (let i = 0; i < count; i++) {
-      const other = areaQuery[i];
+      const other = effectQuery[i];
       if (other === enemy || other.state.dead) continue;
       damageEnemy(other, damage);
       addDamageNumber(other.state.x, other.state.y - other.state.radius, damage, false);
+    }
+  }
+
+  // 命中类效果：冰冻与爆炸。电弧 AOE 也走这里，每 tick 每个敌人最多判一次；
+  // 爆炸伤害只结算伤害，不再触发爆炸/冰冻，避免连锁
+  function rollHitEffects(enemy, damage) {
+    if (enemy.state.effectTick === state.tick) return;
+    enemy.state.effectTick = state.tick;
+    if (valueOf('slowChance') > 0 && rng() < valueOf('slowChance')) {
+      enemy.applySlow(valueOf('slowPct'), valueOf('slowDuration'));
+    }
+    if (valueOf('explosiveChance') > 0 && rng() < valueOf('explosiveChance')) {
+      explode(enemy, damage);
     }
   }
 
@@ -215,13 +231,7 @@ function createCombat(options) {
     state.lastDamage = damage;
     state.lastCrit = crit;
     addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
-
-    if (valueOf('slowChance') > 0 && rng() < valueOf('slowChance')) {
-      enemy.applySlow(valueOf('slowPct'), valueOf('slowDuration'));
-    }
-    if (valueOf('explosiveChance') > 0 && rng() < valueOf('explosiveChance')) {
-      explode(enemy, damage);
-    }
+    rollHitEffects(enemy, damage);
   }
 
   function updateBullets(dt) {
@@ -374,6 +384,7 @@ function createCombat(options) {
   }
 
   function update(dt) {
+    state.tick += 1;
     elapsed += dt;
     updateEnemies(dt);
     updateWeapon(dt);
