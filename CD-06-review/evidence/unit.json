@@ -1,0 +1,799 @@
+[
+  {
+    "id": "D01",
+    "name": "三武器 Lv1 基础值符合 data/weapons.js（脉冲 12/0.8/1/520、散射 7/1.1/3/30°/300、电弧 7/0.5/半径 90）",
+    "pass": true,
+    "evidence": {
+      "table": {
+        "pulse": {
+          "mode": "projectile",
+          "damage": 12,
+          "interval": 0.8,
+          "count": 1,
+          "range": 520,
+          "radius": 0,
+          "spreadDeg": 0
+        },
+        "scatter": {
+          "mode": "projectile",
+          "damage": 7,
+          "interval": 1.1,
+          "count": 3,
+          "range": 300,
+          "radius": 0,
+          "spreadDeg": 30
+        },
+        "arc": {
+          "mode": "orbit",
+          "damage": 7,
+          "interval": 0.5,
+          "count": 0,
+          "range": 0,
+          "radius": 90,
+          "spreadDeg": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "D02",
+    "name": "Lv1–5 按 levelGain 派生：脉冲伤害 12→19.2、散射间隔 1.1→0.748、电弧伤害 7→11.2",
+    "pass": true,
+    "evidence": {
+      "rows": [
+        {
+          "id": "pulse",
+          "lv": 1,
+          "damage": 12,
+          "interval": 0.8
+        },
+        {
+          "id": "pulse",
+          "lv": 2,
+          "damage": 13.8,
+          "interval": 0.8
+        },
+        {
+          "id": "pulse",
+          "lv": 3,
+          "damage": 15.6,
+          "interval": 0.8
+        },
+        {
+          "id": "pulse",
+          "lv": 4,
+          "damage": 17.4,
+          "interval": 0.8
+        },
+        {
+          "id": "pulse",
+          "lv": 5,
+          "damage": 19.2,
+          "interval": 0.8
+        },
+        {
+          "id": "scatter",
+          "lv": 1,
+          "damage": 7,
+          "interval": 1.1
+        },
+        {
+          "id": "scatter",
+          "lv": 2,
+          "damage": 7,
+          "interval": 1.012
+        },
+        {
+          "id": "scatter",
+          "lv": 3,
+          "damage": 7,
+          "interval": 0.924
+        },
+        {
+          "id": "scatter",
+          "lv": 4,
+          "damage": 7,
+          "interval": 0.836
+        },
+        {
+          "id": "scatter",
+          "lv": 5,
+          "damage": 7,
+          "interval": 0.748
+        },
+        {
+          "id": "arc",
+          "lv": 1,
+          "damage": 7,
+          "interval": 0.5
+        },
+        {
+          "id": "arc",
+          "lv": 2,
+          "damage": 8.05,
+          "interval": 0.5
+        },
+        {
+          "id": "arc",
+          "lv": 3,
+          "damage": 9.1,
+          "interval": 0.5
+        },
+        {
+          "id": "arc",
+          "lv": 4,
+          "damage": 10.15,
+          "interval": 0.5
+        },
+        {
+          "id": "arc",
+          "lv": 5,
+          "damage": 11.2,
+          "interval": 0.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "D03",
+    "name": "通用 dmgPct 折算进攻击：脉冲 12 × 1.15 = 13.8",
+    "pass": true,
+    "evidence": {
+      "damage": 13.799999999999999,
+      "dmgPct": 0.15
+    }
+  },
+  {
+    "id": "D04",
+    "name": "通用攻速在通用池内相加、与武器等级攻速叠乘（0.8×0.88=0.704；两卡 0.608；散射 Lv5+24% 为 0.56848）",
+    "pass": true,
+    "evidence": {
+      "oneCard": 0.7040000000000001,
+      "twoCards": 0.6080000000000001,
+      "scatterLv5Plus24": 0.56848,
+      "expectedScatter": 0.56848,
+      "additiveAcrossWeaponLevelWouldBe": 0.484
+    }
+  },
+  {
+    "id": "D05",
+    "name": "弹数/穿透加成只对弹道武器生效：脉冲 1→2 发、穿透 0→1；电弧 count 仍 0",
+    "pass": false,
+    "evidence": {
+      "pulse": {
+        "count": 2,
+        "pierce": 1
+      },
+      "arc": {
+        "count": 1,
+        "radius": 90
+      },
+      "note": "projectileAdd 被无条件加到 attack.count，电弧也变成 1（结算不用 count，但探针/UI 会读到 1）"
+    }
+  },
+  {
+    "id": "D06",
+    "name": "multishot 卡在电弧环下应“半径 +10%”（90→99），实测未消费 arcRadiusPct",
+    "pass": false,
+    "evidence": {
+      "expected": 99,
+      "actual": 90,
+      "arcRadiusPct": 0.1,
+      "card": "data/upgrades.js:167-176 multishot apply.arcRadiusPct"
+    }
+  },
+  {
+    "id": "D07",
+    "name": "pierce 卡在电弧环下应“链 +1”（额外目标），实测 arcChainAdd 无消费方，链目标不存在",
+    "pass": false,
+    "evidence": {
+      "hits": 2,
+      "hp": {
+        "0": 986,
+        "1": 986,
+        "2": 1000,
+        "3": 1000
+      },
+      "distances": [
+        80,
+        100,
+        120,
+        140
+      ],
+      "note": "当前仅半径 90+怪半径 14=104 内命中；120/140 未受影响"
+    }
+  },
+  {
+    "id": "D08",
+    "name": "散射一次 3 发、总扇形 30°（-15°/0°/+15°）",
+    "pass": true,
+    "evidence": {
+      "bullets": 3,
+      "angles": [
+        -15,
+        0,
+        15
+      ],
+      "bulletsFired": 3
+    }
+  },
+  {
+    "id": "D09",
+    "name": "散射标称射程 300：子弹中心最远 306，320/324px 仍被命中、326 起不中（有效≈325）",
+    "pass": false,
+    "evidence": {
+      "analyticCenterMax": 306,
+      "declaredRange": 300,
+      "hits": {
+        "320": true,
+        "324": true,
+        "326": false,
+        "330": false
+      },
+      "bulletFrameStep": 20,
+      "hitReach": 19,
+      "note": "帧步进 20px + 命中半径 19px 导致有效射程比表值多约 25px"
+    }
+  },
+  {
+    "id": "D10",
+    "name": "脉冲标称射程 520：子弹中心最远 526，540/545px 仍被命中、546 起不中（遗留项仅边界改善 1px）",
+    "pass": false,
+    "evidence": {
+      "analyticCenterMax": 526,
+      "declaredRange": 520,
+      "hits": {
+        "540": true,
+        "545": true,
+        "546": false,
+        "550": false
+      },
+      "bulletFrameStep": 20,
+      "hitReach": 19,
+      "legacy": "CD-04-04 弹道 546：边界从 546 变为 545，仍超出表值 25px"
+    }
+  },
+  {
+    "id": "D11",
+    "name": "电弧每 0.5s 对半径 90 内全部敌人结算一次（1.05s 三次、每个 21 伤害）",
+    "pass": true,
+    "evidence": {
+      "hps": [
+        979,
+        979,
+        979
+      ],
+      "strikes": 3,
+      "damageDealt": 63,
+      "bulletsFired": 0,
+      "lastDamage": 7
+    }
+  },
+  {
+    "id": "D12",
+    "name": "电弧索敌用中心 90、结算用 90+怪半径 14=104：单独 103 不触发，旁边有 90 内目标时 103 会挨打",
+    "pass": true,
+    "evidence": {
+      "results": {
+        "alone103": false,
+        "withTrigger103": true,
+        "withTrigger105": false,
+        "withTrigger120": false
+      },
+      "targetRadius": 14,
+      "note": "口径不一致：索敌半径 90 与结算半径 104 需与策划确认"
+    }
+  },
+  {
+    "id": "D13",
+    "name": "电弧半径内无敌人时不结算、不产生空转；敌人进圈当帧立即结算",
+    "pass": true,
+    "evidence": {
+      "damageBefore": 0,
+      "hpAfterEnter": 993,
+      "lastDamage": 7
+    }
+  },
+  {
+    "id": "D14",
+    "name": "电弧为瞬时范围结算，不创建子弹（bulletsFired / bullets 均为 0）",
+    "pass": true,
+    "evidence": {
+      "bulletsFired": 0,
+      "bullets": 0,
+      "hp": 972
+    }
+  },
+  {
+    "id": "D15",
+    "name": "散射升级卡只抬散射等级（scatter 1→2，pulse/arc 仍 1），派生间隔 1.1→1.012",
+    "pass": true,
+    "evidence": {
+      "levels": {
+        "pulse": 1,
+        "scatter": 2,
+        "arc": 1
+      },
+      "interval": 1.0120000000000002,
+      "damage": 7,
+      "origin": "scatter"
+    }
+  },
+  {
+    "id": "D16",
+    "name": "武器等级跨切换保留：脉冲升到 Lv3 后切散射再切回，仍 Lv3 且伤害 15.6",
+    "pass": true,
+    "evidence": {
+      "pulseLevel": 3,
+      "pulseDamage": 15.600000000000001,
+      "scatterLevelWhenSwitched": 1,
+      "levels": {
+        "pulse": 3,
+        "scatter": 1,
+        "arc": 1
+      }
+    }
+  },
+  {
+    "id": "D17",
+    "name": "武器升级卡 4 层后武器 Lv5、卡进 maxed 并不再出现",
+    "pass": true,
+    "evidence": {
+      "weaponLevel": 5,
+      "maxLevel": 5,
+      "maxed": true,
+      "offeredAfter": 0
+    }
+  },
+  {
+    "id": "D18",
+    "name": "三把武器下 requireWeapon 过滤零泄漏、每个 offer 至少 1 张相关卡",
+    "pass": true,
+    "evidence": {
+      "rows": [
+        {
+          "weapon": "pulse",
+          "leak": 0,
+          "noRelated": 0,
+          "draws": 300
+        },
+        {
+          "weapon": "scatter",
+          "leak": 0,
+          "noRelated": 0,
+          "draws": 300
+        },
+        {
+          "weapon": "arc",
+          "leak": 0,
+          "noRelated": 0,
+          "draws": 300
+        }
+      ]
+    }
+  },
+  {
+    "id": "D19",
+    "name": "卡池 18 张（8/5/5），保底按 offer 计数：连续 5 次无高稀有第 6 次必出",
+    "pass": true,
+    "evidence": {
+      "total": 18,
+      "byRarity": {
+        "common": 8,
+        "rare": 5,
+        "epic": 5
+      },
+      "pityRows": [
+        {
+          "draw": 1,
+          "high": 0,
+          "pity": 1
+        },
+        {
+          "draw": 2,
+          "high": 0,
+          "pity": 2
+        },
+        {
+          "draw": 3,
+          "high": 0,
+          "pity": 3
+        },
+        {
+          "draw": 4,
+          "high": 0,
+          "pity": 4
+        },
+        {
+          "draw": 5,
+          "high": 0,
+          "pity": 5
+        },
+        {
+          "draw": 6,
+          "high": 1,
+          "pity": 0
+        },
+        {
+          "draw": 7,
+          "high": 0,
+          "pity": 1
+        },
+        {
+          "draw": 8,
+          "high": 0,
+          "pity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "D20",
+    "name": "18 张卡逐张 apply 生效（数值/加血/护盾/武器等级/核心记录）",
+    "pass": true,
+    "evidence": {
+      "total": 18,
+      "failed": [],
+      "sample": [
+        {
+          "id": "power",
+          "ok": true,
+          "detail": {
+            "dmgPct": 0.15,
+            "active": false
+          }
+        },
+        {
+          "id": "rapid",
+          "ok": true,
+          "detail": {
+            "attackSpeedPct": 0.12,
+            "active": false
+          }
+        },
+        {
+          "id": "move",
+          "ok": true,
+          "detail": {
+            "movePct": 0.08,
+            "active": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "R01",
+    "name": "死亡敌人不再移动/造成接触伤害（CD-04-02 已修）",
+    "pass": true,
+    "evidence": {
+      "hpBefore": 100,
+      "hpAfter": 100,
+      "deadEnemies": 1
+    }
+  },
+  {
+    "id": "R02",
+    "name": "damageDealt 只计有效伤害、damageRaw 记满额（1HP 敌人：有效 1 / 原始 12）",
+    "pass": true,
+    "evidence": {
+      "damageDealt": 1,
+      "damageRaw": 12,
+      "kills": 1
+    }
+  },
+  {
+    "id": "R03",
+    "name": "经验曲线 8+5(n-1) 与拾取半径 80 正常（CD-04 回归）",
+    "pass": true,
+    "evidence": {
+      "curve": [
+        8,
+        13,
+        18,
+        23,
+        28,
+        33
+      ],
+      "collected": 1,
+      "exp": 1
+    }
+  },
+  {
+    "id": "R04",
+    "name": "宝石池满（256）后并入最近一颗，经验不丢、不无限堆积",
+    "pass": true,
+    "evidence": {
+      "gems": 256,
+      "merged": 3,
+      "poolSize": 256,
+      "gemPoolActive": 256
+    }
+  },
+  {
+    "id": "R05",
+    "name": "玩家基础值读 data/characters.js：HP100 / 移速 242 / 冲刺 8s·120px·0.3s 无敌",
+    "pass": true,
+    "evidence": {
+      "maxHp": 100,
+      "speed": 242,
+      "dashCooldown": 8,
+      "dashDistance": 120,
+      "invincible": 0.3
+    }
+  },
+  {
+    "id": "R06",
+    "name": "伤害数字上限 30、对象池零泄漏、网格有查询且无耗尽崩溃",
+    "pass": true,
+    "evidence": {
+      "damageNumbers": 30,
+      "peak": 30,
+      "enemyPool": {
+        "name": "enemies",
+        "size": 256,
+        "created": 256,
+        "active": 40,
+        "acquires": 40,
+        "releases": 0,
+        "exhausted": 0,
+        "peak": 40
+      },
+      "numberPool": {
+        "name": "damageNumbers",
+        "size": 40,
+        "created": 40,
+        "active": 30,
+        "acquires": 160,
+        "releases": 130,
+        "exhausted": 0,
+        "peak": 30
+      },
+      "grid": {
+        "inserted": 40,
+        "queries": 124,
+        "lastCandidates": 0
+      }
+    }
+  },
+  {
+    "id": "S01",
+    "name": "stats 死字段仅剩 arcChainAdd / arcRadiusPct（武器升级卡“条件适配”未接线）",
+    "pass": true,
+    "evidence": {
+      "deadKeys": [
+        "arcChainAdd",
+        "arcRadiusPct"
+      ],
+      "totalKeys": 16
+    }
+  },
+  {
+    "id": "S02",
+    "name": "战斗/武器/升级逻辑层魔法数已收敛（仅剩攻速下限 0.05 与百分比刻度 100）",
+    "pass": true,
+    "evidence": {
+      "total": 2,
+      "rows": [
+        {
+          "file": "systems/weapons.js",
+          "count": 1,
+          "samples": [
+            "69: attack.interval = Math.max(0.05, def.attack.interval *"
+          ]
+        },
+        {
+          "file": "systems/upgrade.js",
+          "count": 1,
+          "samples": [
+            "74: const roll = rng() * 100;"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "S03",
+    "name": "占位 HUD 仍读 tuning.dash.cooldown（已迁到 data/characters），比值为 NaN，冷却环永远显示可用",
+    "pass": false,
+    "evidence": {
+      "usesTuningDashCooldown": true,
+      "tuningDashKeys": [
+        "duration"
+      ],
+      "ratioWithCd8": "NaN",
+      "note": "combat_scene.js:121"
+    }
+  },
+  {
+    "id": "S04",
+    "name": "data/weapons.js ↔ data/upgrades.js 交叉引用一致（升级卡/核心卡都存在且回指武器）",
+    "pass": true,
+    "evidence": {
+      "rows": [
+        {
+          "weapon": "pulse",
+          "upgradeCardId": "weapon_pulse",
+          "cardExists": true,
+          "cardRequireWeapon": "pulse",
+          "coreId": "core_pulse",
+          "coreExists": true
+        },
+        {
+          "weapon": "scatter",
+          "upgradeCardId": "weapon_scatter",
+          "cardExists": true,
+          "cardRequireWeapon": "scatter",
+          "coreId": "core_scatter",
+          "coreExists": true
+        },
+        {
+          "weapon": "arc",
+          "upgradeCardId": "weapon_arc",
+          "cardExists": true,
+          "cardRequireWeapon": "arc",
+          "coreId": "core_arc",
+          "coreExists": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "D21",
+    "name": "通用 dmgPct 只折算一次：脉冲 12×1.15=13.8→14、电弧 7×1.15=8.05→8（非 16/9 的双计）",
+    "pass": true,
+    "evidence": {
+      "pulseDamage": 14,
+      "arcDamage": 8,
+      "dmgPct": 0.15,
+      "doubleWouldBe": {
+        "pulse": 16,
+        "arc": 9
+      }
+    }
+  },
+  {
+    "id": "D22",
+    "name": "切换武器后卡池立即跟随：脉冲时出 weapon_pulse/core_pulse，切散射后不再出",
+    "pass": true,
+    "evidence": {
+      "pulsePool": [
+        "frost",
+        "rapid",
+        "core_pulse",
+        "weapon_pulse",
+        "magnet",
+        "hp",
+        "regen",
+        "shield",
+        "power",
+        "crit",
+        "move",
+        "explosive",
+        "pierce",
+        "multishot"
+      ],
+      "scatterPool": [
+        "move",
+        "shield",
+        "weapon_scatter",
+        "power",
+        "magnet",
+        "frost",
+        "crit",
+        "hp",
+        "core_scatter",
+        "pierce",
+        "rapid",
+        "regen",
+        "multishot"
+      ]
+    }
+  },
+  {
+    "id": "D23",
+    "name": "稀有度权重 70/25/5 抽样（3000 offer，关闭保底）",
+    "pass": true,
+    "evidence": {
+      "total": 9000,
+      "pct": {
+        "common": 0.7042,
+        "rare": 0.2457,
+        "epic": 0.0501
+      }
+    }
+  },
+  {
+    "id": "D24",
+    "name": "角色表生效：铁壁起手散射炮 Lv1（7 / 1.1 / 3 / 300），HP 125、移速 209",
+    "pass": true,
+    "evidence": {
+      "attack": {
+        "id": "scatter",
+        "damage": 7,
+        "interval": 1.1,
+        "count": 3,
+        "range": 300
+      },
+      "maxHp": 125,
+      "speed": 209,
+      "initialWeapon": "scatter"
+    }
+  },
+  {
+    "id": "D25",
+    "name": "切到不存在的武器 id 返回 false、当前武器不变",
+    "pass": true,
+    "evidence": {
+      "changed": false,
+      "current": "pulse"
+    }
+  },
+  {
+    "id": "D26",
+    "name": "散射弹数 +1 后 4 发仍总扇形 30°（步进 10°）",
+    "pass": true,
+    "evidence": {
+      "bullets": 4,
+      "angles": [
+        -15,
+        -5,
+        5,
+        15
+      ],
+      "totalSpread": 30
+    }
+  },
+  {
+    "id": "D27",
+    "name": "电弧结算不触发冻结/爆炸（两者只在弹道 applyHit 路径），电弧下这两张卡空转",
+    "pass": true,
+    "evidence": {
+      "slowTimer": 0,
+      "hp1": 993,
+      "hp2": 993,
+      "expectedIfExplode": 986,
+      "note": "slowChance/explosiveChance 仅在 applyHit 内消费，orbitStrike 不经过"
+    }
+  },
+  {
+    "id": "R07",
+    "name": "存活敌人接触造成 8 点伤害，0.5s 无敌帧内不连续掉血（CD-03 回归）",
+    "pass": true,
+    "evidence": {
+      "hpAfterFirstContact": 92,
+      "hpAfter30Frames": 92,
+      "distance": 34,
+      "invincible": 0.5
+    }
+  },
+  {
+    "id": "R08",
+    "name": "移速 242 px/s（单帧 4.03px）与右边界夹取到 700（CD-02 回归）",
+    "pass": true,
+    "evidence": {
+      "stepPerFrame": 4.03333333333336,
+      "expected": 4.033333333333333,
+      "clampedX": 700
+    }
+  },
+  {
+    "id": "D28",
+    "name": "派生实时读 data/weapons.js（把脉冲改成 20/1.0 后 getAttack 立即跟随），无硬编码",
+    "pass": true,
+    "evidence": {
+      "before": {
+        "damage": 12,
+        "interval": 0.8
+      },
+      "afterTableChange": {
+        "damage": 20,
+        "interval": 1
+      },
+      "restored": {
+        "damage": 12,
+        "interval": 0.8
+      }
+    }
+  }
+]
