@@ -314,7 +314,7 @@
     }
     check('同一时刻只命中一条提示', tips.activeTip(60) === tips.TIPS[0] && tips.activeTip(0) === null);
 
-    // 4.1) 首局标记：同一存储第二次启动不再显示
+    // 4.1) 首局标记：三条播完（11.5s）才落标，秒退不落标
     const tutorialModule = window.__RGLoad('systems/tutorial.js');
     const fakeStorage = {
       data: {},
@@ -323,8 +323,18 @@
     };
     const firstTutorial = tutorialModule.createTutorial({ storage: fakeStorage });
     check('首局教程 begin()=true', firstTutorial.begin() === true);
+    check('begin() 不落标', fakeStorage.getStorage(tutorialModule.STORAGE_KEY) === undefined);
+    check('11.5s 前不落标',
+      firstTutorial.update(tutorialModule.DONE_TICK - 1) === false &&
+      fakeStorage.getStorage(tutorialModule.STORAGE_KEY) === undefined);
+    check('11.5s 落标',
+      firstTutorial.update(tutorialModule.DONE_TICK) === true &&
+      fakeStorage.getStorage(tutorialModule.STORAGE_KEY) === 1);
     const secondTutorial = tutorialModule.createTutorial({ storage: fakeStorage });
     check('第二局教程 begin()=false', secondTutorial.begin() === false);
+    check('落标时点与最后一条提示结束一致',
+      tutorialModule.SHOW_SECONDS === tips.TIPS[tips.TIPS.length - 1].end,
+      tutorialModule.SHOW_SECONDS);
 
     // 5) 卡框三态齐全
     for (let i = 0; i < 3; i++) {
