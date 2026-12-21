@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-21",
-  "task": "AD-02 / AD-03 / AD-10 / AD-04 / AD-UI",
+  "task": "AD-02 / AD-03 / AD-10 / AD-04 / AD-UI / AD-08",
   "owner": "A1 角色场景",
   "coordinate": "逻辑像素 720×1280；角色/敌人锚点底部中心，UI 锚点左上（按 category 分表：character/enemy 用 bottom_center，ui 用 top_left）；精灵 2px 透明边，UI 仅 9-slice 源图留 2px 透明边",
   "atlases": [
@@ -1313,5 +1313,143 @@
       "gameplayElements": false,
       "centerClearRadius": 300
     }
-  ]
+  ],
+  "screens": [
+    {
+      "name": "main_menu",
+      "title": "主界面",
+      "visual": "ui/screens/main_menu_visual.png",
+      "wire": "ui/screens/main_menu_wire.png",
+      "size": [
+        720,
+        1280
+      ],
+      "elements": 8,
+      "buttons": 5,
+      "adSlots": [],
+      "states": [
+        "default",
+        "friend_challenge"
+      ],
+      "runtime": false
+    },
+    {
+      "name": "char_select",
+      "title": "选人 / 选武器",
+      "visual": "ui/screens/char_select_visual.png",
+      "wire": "ui/screens/char_select_wire.png",
+      "size": [
+        720,
+        1280
+      ],
+      "elements": 9,
+      "buttons": 5,
+      "adSlots": [],
+      "states": [
+        "selected",
+        "locked",
+        "weapon_3choice"
+      ],
+      "runtime": false
+    },
+    {
+      "name": "result",
+      "title": "结算",
+      "visual": "ui/screens/result_visual.png",
+      "wire": "ui/screens/result_wire.png",
+      "size": [
+        720,
+        1280
+      ],
+      "elements": 8,
+      "buttons": 2,
+      "adSlots": [
+        "double_reward"
+      ],
+      "states": [
+        "win",
+        "lose",
+        "double_claimed",
+        "ad_loading"
+      ],
+      "runtime": false
+    },
+    {
+      "name": "revive",
+      "title": "复活",
+      "visual": "ui/screens/revive_visual.png",
+      "wire": "ui/screens/revive_wire.png",
+      "size": [
+        720,
+        1280
+      ],
+      "elements": 8,
+      "buttons": 3,
+      "adSlots": [
+        "revive_ad"
+      ],
+      "states": [
+        "ready",
+        "ad_loading",
+        "fallback_retry"
+      ],
+      "runtime": false
+    },
+    {
+      "name": "talent",
+      "title": "天赋",
+      "visual": "ui/screens/talent_visual.png",
+      "wire": "ui/screens/talent_wire.png",
+      "size": [
+        720,
+        1280
+      ],
+      "elements": 8,
+      "buttons": 2,
+      "adSlots": [],
+      "states": [
+        "upgradable",
+        "insufficient",
+        "maxed"
+      ],
+      "runtime": false
+    },
+    {
+      "name": "pause",
+      "title": "暂停",
+      "visual": "ui/screens/pause_visual.png",
+      "wire": "ui/screens/pause_wire.png",
+      "size": [
+        720,
+        1280
+      ],
+      "elements": 8,
+      "buttons": 6,
+      "adSlots": [],
+      "states": [
+        "paused",
+        "audio_off"
+      ],
+      "runtime": false
+    }
+  ],
+  "screenSheets": [
+    {
+      "name": "screens_overview",
+      "image": "ui/screens/screens_overview.png",
+      "size": [
+        1100,
+        1404
+      ]
+    },
+    {
+      "name": "screens_spec_sheet",
+      "image": "ui/screens/screens_spec_sheet.png",
+      "size": [
+        1120,
+        1096
+      ]
+    }
+  ],
+  "note_screens": "AD-08 六屏为规范图（线框 + 视觉稿），不进运行时包；文案位为占位条，文案由 GD-03、广告时长由 GD-06 提供。"
 }
