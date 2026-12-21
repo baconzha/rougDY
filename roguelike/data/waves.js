@@ -1,4 +1,4 @@
-// data/waves.js —— [冻结 FROZEN v0.2] 策划（GD）唯一可写，程序只读消费
+// data/waves.js —— [冻结 FROZEN v0.3]（12-19 冻结 / 12-22 新增 CHEST_RULES）—— 策划（GD）唯一可写，程序只读消费
 // 冻结：2026-12-19 用户审核通过，数值与字段结构锁定。改数值 → 记入 docs/GD-04-卡池权重与保底规则.md「变更记录」并升 v0.x；
 //   改字段 → 走分工案 3.3 变更单（D6 结构 freeze 后需 P1 评估影响面）。
 // 来源：A-开发计划-选型版.md 3.6 波次 / 2.1 一局 3 分钟节奏 / 3.5 精英与 Boss
@@ -145,4 +145,25 @@ module.exports.WAVE_RULES = {
     clearMinionsAtSpawn: true // [文档] 3.6 3:00 清场只留 Boss
   },
   runLengthSec: 180 // [文档] D1 单地图 3 分钟
+};
+
+// v0.3 新增：宝箱规则（GD-04 6.6）。精英宝箱与 1:00 宝箱共用同一 openChest 流程。
+// 奖励类型与 40 金币兜底一律读表，业务代码不得写死。
+module.exports.CHEST_RULES = {
+  openChest: {
+    shared: true, // 只有一个入口 openChest(source: 'elite' | 'wave_chest')
+    pauseOnOpen: false // 不暂停，宝箱掉在原地、拾取即开
+  },
+  elite: {
+    dropFrom: 'spawn_elite', // 由 waves 事件的 dropChest: true 触发
+    perElite: 1, // 每只精英 1 个（2:00 精英潮 2 只 = 2 个）
+    reward: 'random_unowned_core', // 随机 1 张未拥有的核心
+    coinFallback: 40 // 三个核心全部已拥有/已进化时转 40 金币（与 Boss 金币对齐）
+  },
+  waveChest: {
+    dropFrom: 'chest_event', // waves.w3 的 {type:'chest'} 事件
+    reward: 'current_weapon_core', // 必掉当前武器核心
+    rewardWhenEvolved: 'random_unowned_core', // 已进化/已持有 → 随机未拥有核心（3.4）
+    coinFallback: 40 // 无核心可掉 → 40 金币
+  }
 };
