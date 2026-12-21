@@ -324,6 +324,7 @@ function createApp() {
     const index = levelupScene.hitTest(point.x, point.y);
     if (index >= 0) {
       upgrade.choose(index);
+      combat.refreshWeapon(); // 进化选卡当帧刷新射程/半径，HUD 不滞后
       syncProbe(); // 立刻同步：连锁升级时 __RG 要指向当前这一面
     }
   });

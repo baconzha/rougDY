@@ -279,24 +279,31 @@ function createCombat(options) {
     }
   }
 
+  // 击退：沿「玩家 → 敌人」方向推开固定距离（进化「碎裂风暴」120px），边界钳制
+  function applyKnockback(enemy, bullet) {
+    if (!(bullet.knockback > 0)) return;
+    const stateEnemy = enemy.state;
+    const r = stateEnemy.radius;
+    const kx = stateEnemy.x - player.state.x;
+    const ky = stateEnemy.y - player.state.y;
+    const klen = Math.sqrt(kx * kx + ky * ky) || 1;
+    stateEnemy.x = Math.min(Math.max(stateEnemy.x + kx / klen * bullet.knockback, r), worldWidth - r);
+    stateEnemy.y = Math.min(Math.max(stateEnemy.y + ky / klen * bullet.knockback, r), worldHeight - r);
+  }
+
   function applyHit(enemy, bullet) {
+    // 命中点先记下来：伤害数字停在打中的位置，不跟着击退飞走
+    const hitX = enemy.state.x;
+    const hitY = enemy.state.y - enemy.state.radius;
+    // 先击退再结算伤害：击杀当帧也完成击退，死亡位置/掉落坐标就是被推开的落点
+    applyKnockback(enemy, bullet);
     const crit = rng() < character.base.critRate + valueOf('critRateAdd');
     // 通用伤害加成已在 weapons.getAttack() 里折算进 bullet.damage
     const damage = Math.round(bullet.damage * (crit ? character.base.critMultiplier : 1));
     damageEnemy(enemy, damage);
-    // 击退：沿「玩家 → 敌人」方向推开固定距离（进化「碎裂风暴」120px）
-    if (bullet.knockback > 0) {
-      const stateEnemy = enemy.state;
-      const r = stateEnemy.radius;
-      const kx = stateEnemy.x - player.state.x;
-      const ky = stateEnemy.y - player.state.y;
-      const klen = Math.sqrt(kx * kx + ky * ky) || 1;
-      stateEnemy.x = Math.min(Math.max(stateEnemy.x + kx / klen * bullet.knockback, r), worldWidth - r);
-      stateEnemy.y = Math.min(Math.max(stateEnemy.y + ky / klen * bullet.knockback, r), worldHeight - r);
-    }
     state.lastDamage = damage;
     state.lastCrit = crit;
-    addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
+    addDamageNumber(hitX, hitY, damage, crit);
     rollHitEffects(enemy, damage);
   }
 
@@ -388,6 +395,16 @@ function createCombat(options) {
       : 0;
   }
 
+  // 立即按当前武器刷新探针/ HUD 用的射程、间隔；进化选卡当帧就要生效，不等下一次开火
+  function refreshWeapon(attack) {
+    const current = attack || weapons.getAttack();
+    const isOrbit = current.mode === 'orbit';
+    state.weaponRange = isOrbit ? current.radius : current.range;
+    state.bulletRange = state.weaponRange;
+    state.weaponId = weapons.state.currentId;
+    state.attackInterval = current.interval;
+  }
+
   function updateWeapon(dt) {
     fireTimer -= dt;
     if (fireTimer < 0) fireTimer = 0;
@@ -396,10 +413,7 @@ function createCombat(options) {
 
     const attack = weapons.getAttack();
     const isOrbit = attack.mode === 'orbit';
-    state.weaponRange = isOrbit ? attack.radius : attack.range;
-    state.bulletRange = state.weaponRange;
-    state.weaponId = weapons.state.currentId;
-    state.attackInterval = attack.interval;
+    refreshWeapon(attack);
 
     if (isOrbit) {
       if (!nearestEnemy(attack.radius)) {
@@ -425,12 +439,7 @@ function createCombat(options) {
   // 调试/正式入口都走这里切武器：立即刷新探针用的射程字段
   function setWeapon(id) {
     if (!weapons.setWeapon(id)) return false;
-    state.weaponId = id;
-    const attack = weapons.getAttack();
-    const isOrbit = attack.mode === 'orbit';
-    state.weaponRange = isOrbit ? attack.radius : attack.range;
-    state.bulletRange = state.weaponRange;
-    state.attackInterval = attack.interval;
+    refreshWeapon();
     fireTimer = 0;
     syncCooldown();
     return true;
@@ -465,6 +474,7 @@ function createCombat(options) {
     spawnEnemy: spawnEnemy,
     nearestDistance: nearestDistance,
     setWeapon: setWeapon,
+    refreshWeapon: refreshWeapon,
     weapons: weapons
   };
 }
