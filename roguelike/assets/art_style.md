@@ -932,8 +932,9 @@ fx_crit_00                icon_weapon_pulse          bg_ruins
 | 提交（AD-02 v2） | `c96e38f feat(art): 角色与敌人图集改为 1px 主色轮廓并提亮艾拉暗部（AD-02 v2）`；`802f70e fix(art): 艾拉暗部暗阶修正为 ×1.8` |
 | 提交（AD-04） | `a9a989c feat(art): 新增 AD-04 HUD 线框与尺寸规范`（只提交了图与变更行，正文见第 19 节补记） |
 | 分支（AD-UI） | `feat/art-ui-kit`（自 `802f70e` 拉出） |
-| 提交（AD-UI） | `a6a1f6e feat(art): 新增 AD-UI 套件图集与预览（44 帧）`；`3595a8c docs(art): 交付记录补第 19 节 HUD 线框正文与第 20 节 AD-UI 套件规格` |
-| 推送（AD-UI） | 成功，`origin/feat/art-ui-kit` = `3595a8c`；**未合并 main**（main 停在 `374b303`） |
-| `assets/manifest.json` | 3 个图集（角色 16 + 敌人 12 + UI 44，共 72 帧）+ 1 个背景 |
+| 提交（AD-UI） | `a6a1f6e feat(art): 新增 AD-UI 套件图集与预览（44 帧）`；`3595a8c docs(art): 补第 19/20 节` |
+| 提交（AD-UI 修订） | `8cd8cf1 feat(art): 新增满层角标并将伤害数字拆为源图集（运行时 25 帧）`；`914ae73 docs(art): 第 20 节按主策确认更新` |
+| 推送（AD-UI） | 成功，`origin/feat/art-ui-kit`；**未合并 main**（main 停在 `374b303`） |
+| `assets/manifest.json` | 4 个图集（角色 16 + 敌人 12 + UI 运行时 25 + 数字源 20，共 73 帧）+ 1 个背景 |
 
 **包体提醒：** `assets/` 目前含 1.2 MB（其中 659 KB 为文档图：参考图/色板/规范图，不参与运行时但计入主包）。建议在 AD-12 图集整理时把 `assets/art_style/` 移到仓库根 `art/style_board/`，`assets/` 只留 `art_style.md`。
