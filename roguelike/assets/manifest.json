@@ -1,8 +1,8 @@
 {
   "version": 1,
   "updatedAt": "2026-12-22",
-  "task": "AD-02 / AD-03 / AD-10 / AD-04 / AD-UI / AD-08",
-  "owner": "A1 角色场景",
+  "task": "AD-02 / AD-03 / AD-10 / AD-04 / AD-UI / AD-08 / AD-05",
+  "owner": "A1 角色场景 + A2 界面图标（合并岗）",
   "coordinate": "逻辑像素 720×1280；角色/敌人锚点底部中心，UI 锚点左上（按 category 分表：character/enemy 用 bottom_center，ui 用 top_left）；精灵 2px 透明边，UI 仅 9-slice 源图留 2px 透明边",
   "atlases": [
     {
@@ -48,6 +48,20 @@
         "ui_tip_9s": 24
       },
       "note": "运行时 UI 图集 25 帧：9-slice 源图含 2px 透明边；全尺寸件按元素实际尺寸；卡框含 6px 出血（drawOffset -6,-6）；帧间隔 4px；锚点左上"
+    },
+    {
+      "name": "atlas_ui_02",
+      "image": "sprites/atlas_ui_02.png",
+      "json": "sprites/atlas_ui_02.json",
+      "size": [
+        1024,
+        368
+      ],
+      "category": "ui",
+      "anchor": "top_left",
+      "margin": 2,
+      "runtime": true,
+      "note": "AD-05 图标图集 28 帧：武器 3×2 档（48/32）、天赋节点 9（64）、小图标 6×2 档（48/32）、进化卡金框 1（196×300 + 6px 出血，drawOffset -6,-6）；帧间隔 4px；锚点左上"
     },
     {
       "name": "atlas_ui_digits_01",
@@ -1297,6 +1311,514 @@
       "runtime": false,
       "glyph": "9",
       "crit": true
+    },
+    "icon_weapon_pulse_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        826,
+        2,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "pulse",
+      "group": "weapon",
+      "tint": "cyan"
+    },
+    "icon_weapon_pulse_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        314,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "pulse",
+      "group": "weapon",
+      "tint": "cyan"
+    },
+    "icon_weapon_scatter_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        878,
+        2,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "scatter",
+      "group": "weapon",
+      "tint": "mag"
+    },
+    "icon_weapon_scatter_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        350,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "scatter",
+      "group": "weapon",
+      "tint": "mag"
+    },
+    "icon_weapon_arc_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        930,
+        2,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "arc",
+      "group": "weapon",
+      "tint": "cyan+mag"
+    },
+    "icon_weapon_arc_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        386,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "arc",
+      "group": "weapon",
+      "tint": "cyan+mag"
+    },
+    "icon_talent_power_01": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        214,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "power",
+      "group": "talent",
+      "level": 1,
+      "branch": 0
+    },
+    "icon_talent_power_02": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        282,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "power",
+      "group": "talent",
+      "level": 2,
+      "branch": 0
+    },
+    "icon_talent_power_03": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        350,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "power",
+      "group": "talent",
+      "level": 3,
+      "branch": 0
+    },
+    "icon_talent_survival_01": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        418,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "survival",
+      "group": "talent",
+      "level": 1,
+      "branch": 1
+    },
+    "icon_talent_survival_02": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        486,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "survival",
+      "group": "talent",
+      "level": 2,
+      "branch": 1
+    },
+    "icon_talent_survival_03": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        554,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "survival",
+      "group": "talent",
+      "level": 3,
+      "branch": 1
+    },
+    "icon_talent_utility_01": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        622,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "utility",
+      "group": "talent",
+      "level": 1,
+      "branch": 2
+    },
+    "icon_talent_utility_02": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        690,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "utility",
+      "group": "talent",
+      "level": 2,
+      "branch": 2
+    },
+    "icon_talent_utility_03": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        758,
+        2,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": "top_left",
+      "display": 64,
+      "object": "utility",
+      "group": "talent",
+      "level": 3,
+      "branch": 2
+    },
+    "icon_coin_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        2,
+        318,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "coin",
+      "group": "small"
+    },
+    "icon_coin_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        422,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "coin",
+      "group": "small"
+    },
+    "icon_lock_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        54,
+        318,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "lock",
+      "group": "small"
+    },
+    "icon_lock_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        458,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "lock",
+      "group": "small"
+    },
+    "icon_check_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        106,
+        318,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "check",
+      "group": "small"
+    },
+    "icon_check_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        494,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "check",
+      "group": "small"
+    },
+    "icon_arrow_r_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        158,
+        318,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "arrow_r",
+      "group": "small"
+    },
+    "icon_arrow_r_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        530,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "arrow_r",
+      "group": "small"
+    },
+    "icon_arrow_d_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        210,
+        318,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "arrow_d",
+      "group": "small"
+    },
+    "icon_arrow_d_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        566,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "arrow_d",
+      "group": "small"
+    },
+    "icon_close_48": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        262,
+        318,
+        48,
+        48
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "anchor": "top_left",
+      "display": 48,
+      "object": "close",
+      "group": "small"
+    },
+    "icon_close_32": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        602,
+        318,
+        32,
+        32
+      ],
+      "size": [
+        32,
+        32
+      ],
+      "anchor": "top_left",
+      "display": 32,
+      "object": "close",
+      "group": "small"
+    },
+    "ui_card_evolution": {
+      "atlas": "atlas_ui_02",
+      "frame": [
+        2,
+        2,
+        208,
+        312
+      ],
+      "size": [
+        208,
+        312
+      ],
+      "anchor": "top_left",
+      "group": "card",
+      "rarity": "evolution",
+      "card": [
+        196,
+        300
+      ],
+      "bleed": 6,
+      "drawOffset": [
+        -6,
+        -6
+      ]
     }
   },
   "backgrounds": [
