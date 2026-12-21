@@ -89,8 +89,8 @@ function createWeapons(options) {
     const pierceAdd = Math.round(stats.values.pierceAdd || 0);
     const arcChainAdd = Math.round(stats.values.arcChainAdd || 0);
     attack.interval = Math.max(0.05, def.attack.interval * speedFactor);
-    // 弹道武器加弹数；环绕武器不吃弹数，改由 multishot 卡的 arcRadiusPct 转成半径
-    attack.count = isOrbit ? 1 : def.attack.count + projectileAdd;
+    // 弹道武器加弹数；环绕武器用半径判定，弹数保持表值 0
+    attack.count = isOrbit ? def.attack.count : def.attack.count + projectileAdd;
     attack.range = def.attack.range;
     attack.pierce = isOrbit ? 0 : def.attack.pierce + pierceAdd;
     attack.spreadDeg = def.attack.spreadDeg || 0;

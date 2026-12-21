@@ -44,6 +44,8 @@ function createCombat(options) {
   const bulletQuery = [];
   const areaQuery = [];
   const effectQuery = []; // 爆炸单独用一份，避免覆盖正在遍历的电弧/接触候选
+  const chainTargets = []; // 链击目标复用数组，按距离升序保留最近 N 个
+  const chainDist = [];
 
   const state = {
     enemies: [],
@@ -76,6 +78,13 @@ function createCombat(options) {
   let elapsed = 0;
   let fireTimer = 0;
 
+  // 首帧探针就要有射程，避免 UI 读到 0
+  const initialAttack = weapons.getAttack();
+  const initialOrbit = initialAttack.mode === 'orbit';
+  state.weaponRange = initialOrbit ? initialAttack.radius : initialAttack.range;
+  state.bulletRange = state.weaponRange;
+  state.attackInterval = initialAttack.interval;
+
   function valueOf(key) {
     return stats.values[key] || 0;
   }
@@ -100,7 +109,7 @@ function createCombat(options) {
       const dx = enemy.state.x - px;
       const dy = enemy.state.y - py;
       const distanceSq = dx * dx + dy * dy;
-      if (distanceSq < bestSq) {
+      if (distanceSq <= bestSq) {
         bestSq = distanceSq;
         best = enemy;
       }
@@ -188,6 +197,48 @@ function createCombat(options) {
       state.lastCrit = crit;
       addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
       rollHitEffects(enemy, damage); // 电弧 AOE 算命中，爆炸/冰冻全额触发
+    }
+    chainStrike(attack);
+  }
+
+  // 链击：AOE 之后对半径外最近的 N 个敌人各结算一次伤害（N=chain），只结算伤害、不判命中效果
+  function chainStrike(attack) {
+    const limit = attack.chain | 0;
+    if (limit <= 0) return;
+    const px = player.state.x;
+    const py = player.state.y;
+    const radiusSq = attack.radius * attack.radius;
+
+    chainTargets.length = 0;
+    chainDist.length = 0;
+    const list = state.enemies;
+    for (let i = 0; i < list.length; i++) {
+      const enemy = list[i];
+      if (enemy.state.dead) continue;
+      const dx = enemy.state.x - px;
+      const dy = enemy.state.y - py;
+      const distanceSq = dx * dx + dy * dy;
+      if (distanceSq <= radiusSq) continue; // 半径内已由 AOE 结算
+      let pos = chainTargets.length;
+      while (pos > 0 && chainDist[pos - 1] > distanceSq) pos -= 1;
+      if (pos >= limit) continue;
+      chainTargets.splice(pos, 0, enemy);
+      chainDist.splice(pos, 0, distanceSq);
+      if (chainTargets.length > limit) {
+        chainTargets.pop();
+        chainDist.pop();
+      }
+    }
+
+    for (let i = 0; i < chainTargets.length; i++) {
+      const enemy = chainTargets[i];
+      if (enemy.state.dead) continue;
+      const crit = rng() < character.base.critRate + valueOf('critRateAdd');
+      const damage = Math.round(attack.damage * (crit ? character.base.critMultiplier : 1));
+      damageEnemy(enemy, damage);
+      state.lastDamage = damage;
+      state.lastCrit = crit;
+      addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
     }
   }
 
