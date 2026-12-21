@@ -46,8 +46,7 @@ function createCombat(options) {
   const bulletQuery = [];
   const areaQuery = [];
   const effectQuery = []; // 爆炸单独用一份，避免覆盖正在遍历的电弧/接触候选
-  const chainTargets = []; // 链击目标复用数组，按距离升序保留最近 N 个
-  const chainDist = [];
+  const chainTargets = []; // 链击逐跳命中列表（也用于去重）
 
   const state = {
     enemies: [],
@@ -204,46 +203,53 @@ function createCombat(options) {
     chainStrike(attack);
   }
 
-  // 链击：AOE 之后对半径外最近的 N 个敌人各结算一次伤害（N=chain），只结算伤害、不判命中效果
+  // 链击：AOE 之后逐跳索敌。第一跳从玩家找半径外最近且 ≤ radius + 200；
+  // 后续每跳从当前目标找未命中的敌人且 ≤ 200（200 是单跳上限，临时值待主策确认）；找不到即停、不重复
   function chainStrike(attack) {
     const limit = attack.chain | 0;
     if (limit <= 0) return;
-    const px = player.state.x;
-    const py = player.state.y;
     const radiusSq = attack.radius * attack.radius;
-    const maxChainSq = tuning.chainMaxDistance * tuning.chainMaxDistance; // 临时 200px，待主策确认
+    const hopSq = tuning.chainMaxDistance * tuning.chainMaxDistance; // 单跳上限 200px
+    const firstSq = (attack.radius + tuning.chainMaxDistance) * (attack.radius + tuning.chainMaxDistance);
 
     chainTargets.length = 0;
-    chainDist.length = 0;
+    let srcX = player.state.x;
+    let srcY = player.state.y;
+    let reachSq = firstSq;
     const list = state.enemies;
-    for (let i = 0; i < list.length; i++) {
-      const enemy = list[i];
-      if (enemy.state.dead) continue;
-      const dx = enemy.state.x - px;
-      const dy = enemy.state.y - py;
-      const distanceSq = dx * dx + dy * dy;
-      if (distanceSq <= radiusSq) continue; // 半径内已由 AOE 结算
-      if (distanceSq > maxChainSq) continue; // 超过最大链距不弹射
-      let pos = chainTargets.length;
-      while (pos > 0 && chainDist[pos - 1] > distanceSq) pos -= 1;
-      if (pos >= limit) continue;
-      chainTargets.splice(pos, 0, enemy);
-      chainDist.splice(pos, 0, distanceSq);
-      if (chainTargets.length > limit) {
-        chainTargets.pop();
-        chainDist.pop();
-      }
-    }
 
-    for (let i = 0; i < chainTargets.length; i++) {
-      const enemy = chainTargets[i];
-      if (enemy.state.dead) continue;
+    for (let n = 0; n < limit; n++) {
+      let best = null;
+      let bestSq = Infinity;
+      for (let i = 0; i < list.length; i++) {
+        const enemy = list[i];
+        if (enemy.state.dead) continue;
+        if (chainTargets.indexOf(enemy) >= 0) continue; // 不重复命中
+        const pdx = enemy.state.x - player.state.x;
+        const pdy = enemy.state.y - player.state.y;
+        if (pdx * pdx + pdy * pdy <= radiusSq) continue; // 半径内已由 AOE 结算，同 tick 不再吃链
+        const dx = enemy.state.x - srcX;
+        const dy = enemy.state.y - srcY;
+        const distanceSq = dx * dx + dy * dy;
+        if (distanceSq > reachSq) continue;
+        if (distanceSq < bestSq) {
+          bestSq = distanceSq;
+          best = enemy;
+        }
+      }
+      if (!best) break; // 找不到就停
+      chainTargets.push(best);
+
       const crit = rng() < character.base.critRate + valueOf('critRateAdd');
       const damage = Math.round(attack.damage * (crit ? character.base.critMultiplier : 1));
-      damageEnemy(enemy, damage);
+      damageEnemy(best, damage);
       state.lastDamage = damage;
       state.lastCrit = crit;
-      addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
+      addDamageNumber(best.state.x, best.state.y - best.state.radius, damage, crit);
+
+      srcX = best.state.x;
+      srcY = best.state.y;
+      reachSq = hopSq; // 后续每跳上限改为 200px
     }
   }
 
