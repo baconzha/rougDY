@@ -18,6 +18,7 @@ const state = {
     moveY: 0,
     hp: 0,
     maxHp: 0,
+    coins: 0,
     shield: 0,
     shieldMax: 0,
     dashCd: 0,
@@ -138,6 +139,27 @@ const state = {
     coreReady: false, // 持有对应核心且未进化
     canEvolve: false, // coreReady + 武器 Lv5，UI 用
     levels: {}
+  },
+  waves: {
+    elapsed: 0,
+    bandId: '',
+    spawned: 0,
+    elites: 0,
+    chestOpened: false,
+    chestType: null,
+    chestWeapon: null,
+    bossWarning: false
+  },
+  boss: {
+    alive: false,
+    hp: 0,
+    maxHp: 0,
+    pct: 0,
+    phase: 0,
+    frozen: false,
+    warning: false,
+    x: 0,
+    y: 0
   },
   input: {
     joystickActive: false,

@@ -65,7 +65,9 @@ function createApp() {
     combat: combat,
     player: player,
     width: viewport.width,
-    height: viewport.height
+    height: viewport.height,
+    upgrade: upgrade,
+    weapons: weapons
   });
   const world = {
     player: player.state,
@@ -165,8 +167,46 @@ function createApp() {
     RG.player.dashing = state.dashing;
     RG.player.hp = state.hp;
     RG.player.maxHp = state.maxHp;
+    RG.player.coins = state.coins || 0;
     RG.player.shield = state.shield;
     RG.player.shieldMax = state.shieldMax;
+
+    const waves = spawner.state;
+    RG.waves.elapsed = waves.elapsed;
+    RG.waves.bandId = waves.bandId;
+    RG.waves.spawned = waves.spawned;
+    RG.waves.elites = waves.elites;
+    RG.waves.chestOpened = waves.chestOpened;
+    RG.waves.chestType = waves.lastChest ? waves.lastChest.type : null;
+    RG.waves.chestWeapon = waves.lastChest && waves.lastChest.weapon ? waves.lastChest.weapon : null;
+    RG.waves.bossWarning = waves.bossWarning;
+
+    let boss = null;
+    for (let i = 0; i < combat.state.enemies.length; i++) {
+      if (combat.state.enemies[i].state.type === 'boss') {
+        boss = combat.state.enemies[i];
+        break;
+      }
+    }
+    RG.boss.warning = waves.bossWarning;
+    RG.boss.alive = !!boss;
+    if (boss) {
+      RG.boss.hp = boss.state.hp;
+      RG.boss.maxHp = boss.state.maxHp;
+      RG.boss.pct = boss.state.maxHp > 0 ? boss.state.hp / boss.state.maxHp : 0;
+      RG.boss.phase = boss.state.phase + 1;
+      RG.boss.frozen = boss.state.phaseFreeze > 0;
+      RG.boss.x = boss.state.x;
+      RG.boss.y = boss.state.y;
+    } else {
+      RG.boss.hp = 0;
+      RG.boss.maxHp = 0;
+      RG.boss.pct = 0;
+      RG.boss.phase = 0;
+      RG.boss.frozen = false;
+      RG.boss.x = 0;
+      RG.boss.y = 0;
+    }
 
     const joystick = input.getJoystick();
     RG.input.joystickActive = joystick.active;

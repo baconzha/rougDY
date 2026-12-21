@@ -55,16 +55,7 @@ module.exports = {
   exp: {
     gemRadius: 9, // px，宝石占位尺寸
     attractSpeed: 320, // px/s，吸附后的飞行速度（data 未给）
-    collectPadding: 6 // px，贴到玩家半径内才算拾取
-  },
-  // CD-03 调试刷怪：只用于验证战斗闭环，正式波次表（data/waves.js）在 CD-08 接入
-  spawn: {
-    interval: 2.0, // s
-    maxAlive: 12,
-    firstDistance: 190, // px，第一只保证在射程内，便于 1 秒内击杀验收
-    minDistance: 260,
-    maxDistance: 380,
-    minPlayerDistance: 120, // px，夹到场地内后距玩家不足则重试
-    retry: 5 // 次，刷怪点重试上限
+    collectPadding: 6, // px，贴到玩家半径内才算拾取
+    dropPadding: 12 // px，屏幕外击杀的宝石夹回场内
   }
 };

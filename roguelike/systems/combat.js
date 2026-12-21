@@ -474,6 +474,17 @@ function createCombat(options) {
     removeDeadEnemies();
   }
 
+  // 3:00 Boss 入场清场：小怪直接回收，不算击杀、不掉经验
+  function clearMinions() {
+    const list = state.enemies;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const enemy = list[i];
+      if (enemy.state.type === 'boss') continue;
+      list.splice(i, 1);
+      enemyPool.release(enemy);
+    }
+  }
+
   return {
     state: state,
     update: update,
@@ -481,6 +492,7 @@ function createCombat(options) {
     nearestDistance: nearestDistance,
     setWeapon: setWeapon,
     refreshWeapon: refreshWeapon,
+    clearMinions: clearMinions,
     weapons: weapons
   };
 }

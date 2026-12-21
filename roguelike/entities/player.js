@@ -24,6 +24,7 @@ function createPlayer(options) {
     facingY: -1,
     hp: base.maxHp,
     maxHp: base.maxHp,
+    coins: 0,
     shield: 0,
     shieldMax: 0,
     shieldTimer: 0,

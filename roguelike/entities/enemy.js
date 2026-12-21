@@ -27,7 +27,12 @@ function createEnemy() {
     slowFactor: 1,
     effectTick: -1,
     facingX: 0,
-    facingY: 0
+    facingY: 0,
+    isBoss: false,
+    phase: 0,
+    phaseFreeze: 0,
+    phaseFreezeDuration: 0,
+    phases: null
   };
 
   function reset(x, y, type) {
@@ -51,6 +56,14 @@ function createEnemy() {
     state.effectTick = -1;
     state.facingX = 0;
     state.facingY = 0;
+    state.isBoss = def.kind === 'boss';
+    state.phase = 0;
+    state.phaseFreeze = 0;
+    state.phaseFreezeDuration = def.phaseSwitchFreeze || 0;
+    state.phases = def.phases || null;
+    if (state.isBoss && state.phases && state.phases.length > 0) {
+      state.speed = state.phases[0].speed;
+    }
   }
 
   function update(dt, targetX, targetY, targetRadius) {
@@ -58,6 +71,11 @@ function createEnemy() {
     if (state.slowTimer > 0) {
       state.slowTimer = Math.max(0, state.slowTimer - dt);
       if (state.slowTimer === 0) state.slowFactor = 1;
+    }
+    // 阶段切换停帧：0.5 秒内不移动、不转向
+    if (state.phaseFreeze > 0) {
+      state.phaseFreeze = Math.max(0, state.phaseFreeze - dt);
+      return;
     }
 
     const dx = targetX - state.x;
@@ -90,6 +108,21 @@ function createEnemy() {
     if (state.hp === 0) {
       state.dead = true;
       return true;
+    }
+    // Boss 按 HP 比例切阶段（阈值读 data/enemies.js 的 phases.hpMax/hpMin），切阶段停帧
+    if (state.isBoss && state.phases) {
+      const ratio = state.hp / state.maxHp;
+      for (let i = state.phases.length - 1; i >= 0; i--) {
+        const phase = state.phases[i];
+        if (ratio <= phase.hpMax && ratio > phase.hpMin) {
+          if (i > state.phase) {
+            state.phase = i;
+            state.speed = phase.speed;
+            state.phaseFreeze = state.phaseFreezeDuration;
+          }
+          break;
+        }
+      }
     }
     return false;
   }

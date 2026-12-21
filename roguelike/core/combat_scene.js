@@ -230,6 +230,26 @@ function drawWeaponAura(ctx, player, weapon) {
   ctx.stroke();
 }
 
+function drawBossBar(ctx, w, state) {
+  const boss = state.boss;
+  if (!boss || !boss.alive) return;
+  const barW = w * 0.72;
+  const x = (w - barW) / 2;
+  const y = 300;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.fillRect(x - 4, y - 4, barW + 8, 20);
+  ctx.fillStyle = 'rgba(255, 78, 120, 0.9)';
+  ctx.fillRect(x, y, barW * Math.max(0, Math.min(1, boss.pct || 0)), 12);
+  ctx.strokeStyle = 'rgba(255, 210, 220, 0.8)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - 4, y - 4, barW + 8, 20);
+  ctx.fillStyle = 'rgba(255, 232, 238, 0.95)';
+  ctx.font = '22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('虚空吞噬者  阶段 ' + boss.phase + (boss.frozen ? ' · 切换' : ''), w / 2, y - 12);
+  ctx.textAlign = 'left';
+}
+
 function render(ctx, viewport, state, world, alpha) {
   const w = viewport.width;
   const h = viewport.height;
@@ -248,6 +268,7 @@ function render(ctx, viewport, state, world, alpha) {
   drawPlayer(ctx, world.player);
   drawDamageNumbers(ctx, world.combat.damageNumbers);
   drawDashButton(ctx, world.player);
+  drawBossBar(ctx, w, state);
   drawHud(ctx, w, h, state, world, alpha);
 }
 

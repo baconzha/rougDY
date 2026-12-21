@@ -6,6 +6,7 @@ const characters = require('../data/characters');
 const weapons = require('../data/weapons');
 const enemies = require('../data/enemies');
 const upgrades = require('../data/upgrades');
+const waves = require('../data/waves');
 
 function findById(list, id) {
   for (let i = 0; i < list.length; i++) {
@@ -21,6 +22,8 @@ module.exports = {
   enemy: function (id) { return findById(enemies, id); },
   cards: upgrades,
   rules: upgrades.LEVEL_UP_RULES,
+  waves: waves,
+  waveRules: waves.WAVE_RULES,
   // 空间网格查询范围用：全表最大体型
   maxEnemyRadius: (function () {
     let max = 0;
