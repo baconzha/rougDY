@@ -312,6 +312,7 @@
     },
     "scale": "1",
     "anchor": "bottom_center",
-    "margin": 2
+    "margin": 2,
+    "note": "方案2：外 1px 主色轮廓（爬虫/炮台 70% 亮度）；帧名/坐标不变"
   }
 }
