@@ -15,6 +15,7 @@ const createCombat = require('../systems/combat').createCombat;
 const createWeapons = require('../systems/weapons').createWeapons;
 const createUpgrade = require('../systems/upgrade').createUpgrade;
 const createSpawner = require('../systems/spawn').createSpawner;
+const createTutorial = require('../systems/tutorial').createTutorial;
 const combatScene = require('./combat_scene');
 const levelupScene = require('./levelup_scene');
 const uiAssets = require('../ui/assets');
@@ -24,6 +25,7 @@ const uiDamage = require('../ui/damage_numbers');
 
 function createApp() {
   const RG = probe.state;
+  const tutorial = createTutorial();
   const systemInfo = platform.getSystemInfo();
   const canvas = platform.createCanvas();
 
@@ -275,6 +277,9 @@ function createApp() {
       }
     }
 
+    RG.tutorial.firstRun = tutorial.state.firstRun;
+    RG.tutorial.show = tutorial.state.show;
+
     const attack = combat.weapons.getAttack();
     RG.weapon.id = attack.id;
     RG.weapon.name = attack.name;
@@ -409,6 +414,7 @@ function createApp() {
   });
 
   uiAssets.load();
+  tutorial.begin();
 
   RG.scene = 'combat';
   syncProbe();

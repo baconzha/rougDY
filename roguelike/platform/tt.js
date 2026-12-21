@@ -22,6 +22,18 @@ function createImage() {
   return null;
 }
 
+// 本地存储：教程首局标记等轻量状态，读写都经这里，业务层不直接摸 tt.*
+function getStorage(key) {
+  const api = ttApi();
+  if (api && typeof api.getStorageSync === 'function') return api.getStorageSync(key);
+  return null;
+}
+
+function setStorage(key, value) {
+  const api = ttApi();
+  if (api && typeof api.setStorageSync === 'function') api.setStorageSync(key, value);
+}
+
 function requestFrame(callback) {
   if (typeof requestAnimationFrame === 'function') {
     return requestAnimationFrame(callback);
@@ -87,6 +99,8 @@ module.exports = {
   getSystemInfo: getSystemInfo,
   createCanvas: createCanvas,
   createImage: createImage,
+  getStorage: getStorage,
+  setStorage: setStorage,
   requestFrame: requestFrame,
   onShow: onShow,
   onHide: onHide,

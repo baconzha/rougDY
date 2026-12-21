@@ -152,6 +152,8 @@ const state = {
   },
   lastEvents: [],
   ads: { placement: null, lastResult: null },
+  // 教程首局标记（systems/tutorial.js 写入，ui/tips.js 只读 show）
+  tutorial: { firstRun: false, show: false },
   save: null
 };
 

@@ -2,7 +2,7 @@
 
 // 教程提示条：单行、最长 3 秒、同一时间只有一条（AD-04 19.3）
 // 提示层没有命中检测，app.js 也不给它路由触摸，等价于 pointer-events:none
-// 文案为占位，正式文案由策划在 GD-03 替换，时间轴不变
+// 文案取 GD-03 原文；仅首局显示（RG.tutorial.show 由 systems/tutorial.js 维护）
 
 const theme = require('./theme');
 const layout = require('./layout');
@@ -13,9 +13,9 @@ const COLORS = theme.COLORS;
 const TIP = layout.HUD.tip;
 
 const TIPS = [
-  { start: 0.5, end: 3.5, text: '拖动屏幕左侧移动' },
-  { start: 4.5, end: 7.5, text: '武器会自动攻击敌人' },
-  { start: 8.5, end: 11.5, text: '升级后选择一项强化' }
+  { start: 0.5, end: 3.5, text: '按住屏幕拖动移动' },
+  { start: 4.5, end: 7.5, text: '自动攻击，靠近敌人' },
+  { start: 8.5, end: 11.5, text: '选一个，马上变强' }
 ];
 
 const FADE = 0.2;
@@ -37,6 +37,7 @@ function alphaOf(tip, tick) {
 
 function render(ctx, viewport, RG) {
   if (RG.upgrade && RG.upgrade.active) return;
+  if (!RG.tutorial || RG.tutorial.show !== true) return;
   const tip = activeTip(RG.tick || 0);
   if (!tip) return;
 
