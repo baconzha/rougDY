@@ -1,0 +1,282 @@
+diff --git a/roguelike/core/app.js b/roguelike/core/app.js
+index ed54b08..dbb2fa7 100644
+--- a/roguelike/core/app.js
++++ b/roguelike/core/app.js
+@@ -267,6 +267,7 @@ function createApp() {
+     RG.weapon.cooldown = Math.round(combat.state.cooldown * 1000) / 1000;
+     RG.weapon.cooldownPct = Math.round(combat.state.cooldownPct * 1000) / 1000;
+     RG.weapon.speedCapped = weapons.state.speedCapped;
++    RG.weapon.evolved = attack.evolved === true;
+     for (const id in weapons.state.levels) {
+       RG.weapon.levels[id] = weapons.state.levels[id];
+     }
+diff --git a/roguelike/core/combat_scene.js b/roguelike/core/combat_scene.js
+index 909c832..5b6e280 100644
+--- a/roguelike/core/combat_scene.js
++++ b/roguelike/core/combat_scene.js
+@@ -206,7 +206,7 @@ function drawHud(ctx, w, h, state, world, alpha) {
+   ctx.fillStyle = 'rgba(232, 246, 255, 0.55)';
+   ctx.font = '22px sans-serif';
+   ctx.fillText(
+-    '武器 ' + state.weapon.name + ' Lv' + state.weapon.level +
++    '武器 ' + (state.weapon.evolved ? '进化·' : '') + state.weapon.name + ' Lv' + state.weapon.level +
+     '   伤害 ' + state.weapon.damage +
+     '   ' + (state.weapon.mode === 'orbit' ? '半径 ' + state.weapon.radius : '射程 ' + state.weapon.range),
+     w / 2, 372
+diff --git a/roguelike/core/probe.js b/roguelike/core/probe.js
+index c2a255c..d7e1e68 100644
+--- a/roguelike/core/probe.js
++++ b/roguelike/core/probe.js
+@@ -134,6 +134,7 @@ const state = {
+     cooldown: 0,
+     cooldownPct: 0,
+     speedCapped: false,
++    evolved: false,
+     levels: {}
+   },
+   input: {
+diff --git a/roguelike/core/tuning.js b/roguelike/core/tuning.js
+index 2151fd4..7221a4b 100644
+--- a/roguelike/core/tuning.js
++++ b/roguelike/core/tuning.js
+@@ -24,6 +24,8 @@ module.exports = {
+     radius: 60,
+     deadZone: 8
+   },
++  // 链击最大距离：临时值 200px，避免链到视野外，待主策确认
++  chainMaxDistance: 200,
+   // 占位冲刺按钮几何：正式 UI 由 P2 的 ui/ 接管，这里只保证输入可命中
+   dashButton: {
+     x: 584,
+diff --git a/roguelike/systems/combat.js b/roguelike/systems/combat.js
+index d5e29e2..effd7dd 100644
+--- a/roguelike/systems/combat.js
++++ b/roguelike/systems/combat.js
+@@ -27,7 +27,7 @@ function createCombat(options) {
+   const bulletPool = createPool('bullets', tuning.pool.bullets, function () {
+     return {
+       x: 0, y: 0, dirX: 0, dirY: 0, speed: 0, radius: 0,
+-      damage: 0, pierceLeft: 0, hitIds: [], distanceLeft: 0, traveled: 0
++      damage: 0, pierceLeft: 0, hitIds: [], distanceLeft: 0, traveled: 0, knockback: 0
+     };
+   });
+   const numberPool = createPool('damageNumbers', tuning.pool.damageNumbers, function () {
+@@ -40,6 +40,8 @@ function createCombat(options) {
+     height: options.height || screen.DESIGN_HEIGHT,
+     maxEntityRadius: tables.maxEnemyRadius
+   });
++  const worldWidth = options.width || screen.DESIGN_WIDTH;
++  const worldHeight = options.height || screen.DESIGN_HEIGHT;
+ 
+   const bulletQuery = [];
+   const areaQuery = [];
+@@ -170,6 +172,7 @@ function createCombat(options) {
+       bullet.radius = tuning.projectile.radius;
+       bullet.damage = attack.damage;
+       bullet.pierceLeft = attack.pierce;
++      bullet.knockback = attack.knockback || 0;
+       bullet.hitIds.length = 0;
+       bullet.traveled = 0;
+       bullet.distanceLeft = budget;
+@@ -208,6 +211,7 @@ function createCombat(options) {
+     const px = player.state.x;
+     const py = player.state.y;
+     const radiusSq = attack.radius * attack.radius;
++    const maxChainSq = tuning.chainMaxDistance * tuning.chainMaxDistance; // 临时 200px，待主策确认
+ 
+     chainTargets.length = 0;
+     chainDist.length = 0;
+@@ -219,6 +223,7 @@ function createCombat(options) {
+       const dy = enemy.state.y - py;
+       const distanceSq = dx * dx + dy * dy;
+       if (distanceSq <= radiusSq) continue; // 半径内已由 AOE 结算
++      if (distanceSq > maxChainSq) continue; // 超过最大链距不弹射
+       let pos = chainTargets.length;
+       while (pos > 0 && chainDist[pos - 1] > distanceSq) pos -= 1;
+       if (pos >= limit) continue;
+@@ -279,6 +284,16 @@ function createCombat(options) {
+     // 通用伤害加成已在 weapons.getAttack() 里折算进 bullet.damage
+     const damage = Math.round(bullet.damage * (crit ? character.base.critMultiplier : 1));
+     damageEnemy(enemy, damage);
++    // 击退：沿「玩家 → 敌人」方向推开固定距离（进化「碎裂风暴」120px）
++    if (bullet.knockback > 0) {
++      const stateEnemy = enemy.state;
++      const r = stateEnemy.radius;
++      const kx = stateEnemy.x - player.state.x;
++      const ky = stateEnemy.y - player.state.y;
++      const klen = Math.sqrt(kx * kx + ky * ky) || 1;
++      stateEnemy.x = Math.min(Math.max(stateEnemy.x + kx / klen * bullet.knockback, r), worldWidth - r);
++      stateEnemy.y = Math.min(Math.max(stateEnemy.y + ky / klen * bullet.knockback, r), worldHeight - r);
++    }
+     state.lastDamage = damage;
+     state.lastCrit = crit;
+     addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
+diff --git a/roguelike/systems/upgrade.js b/roguelike/systems/upgrade.js
+index ec3380a..9f2b927 100644
+--- a/roguelike/systems/upgrade.js
++++ b/roguelike/systems/upgrade.js
+@@ -58,6 +58,13 @@ function createUpgrade(options) {
+     return !card.requireWeapon || card.requireWeapon === weapons.state.currentId;
+   }
+ 
++  // 进化后：所有核心卡（含另外两张）与武器升级卡都不再入池
++  function isBlockedByEvolution(card) {
++    if (!weapons.state.evolved) return false;
++    if (card.isCore) return true;
++    return !!(card.apply && card.apply.weaponLevelAdd);
++  }
++
+   function pickWeighted(list) {
+     let total = 0;
+     for (let i = 0; i < list.length; i++) total += list[i].weight || 1;
+@@ -80,7 +87,7 @@ function createUpgrade(options) {
+   function drawOffer() {
+     const pool = [];
+     for (let i = 0; i < cards.length; i++) {
+-      if (!isMaxed(cards[i]) && isWeaponAllowed(cards[i])) pool.push(cards[i]);
++      if (!isMaxed(cards[i]) && isWeaponAllowed(cards[i]) && !isBlockedByEvolution(cards[i])) pool.push(cards[i]);
+     }
+     const offer = [];
+     if (pool.length === 0) return offer;
+@@ -226,8 +233,10 @@ function createUpgrade(options) {
+       const targetId = card.requireWeapon || weapons.state.currentId;
+       for (let i = 0; i < card.apply.weaponLevelAdd; i++) weapons.levelUp(targetId);
+     }
+-    if (card.isCore && state.cores.indexOf(card.requireWeapon) < 0) {
+-      state.cores.push(card.requireWeapon);
++    if (card.isCore) {
++      // 选中核心：当前武器立即切进化形态，其他核心卡随后移出卡池
++      weapons.evolve(card.id);
++      if (state.cores.indexOf(card.requireWeapon) < 0) state.cores.push(card.requireWeapon);
+     }
+   }
+ 
+diff --git a/roguelike/systems/weapons.js b/roguelike/systems/weapons.js
+index 57d4839..94e3ec9 100644
+--- a/roguelike/systems/weapons.js
++++ b/roguelike/systems/weapons.js
+@@ -1,8 +1,8 @@
+ 'use strict';
+ 
+ // 武器系统：持有三把武器的等级、当前武器与派生的 Lv1–5 攻击参数
+-// 数值全部读 data/weapons.js；通用加成（伤害/攻速/弹数/穿透）来自 systems/stats.js
+-// 进化（beam / 更高级 orbit）不在本批，CD-07 再接
++// 数值全部读 data/weapons.js；通用加成（伤害/暴击/攻速）来自 systems/stats.js
++// 核心卡进化：攻击形态整体替换为 evolution.attack，进化后不再吃武器等级/武器升级卡
+ 
+ const tables = require('../core/tables');
+ 
+@@ -14,7 +14,9 @@ function createWeapons(options) {
+   const state = {
+     currentId: character.initialWeapon,
+     levels: {},
+-    speedCapped: false
++    speedCapped: false,
++    evolved: false,
++    evolvedWeapon: null
+   };
+   let warnedSpeedCap = false;
+   for (let i = 0; i < defs.length; i++) state.levels[defs[i].id] = 1;
+@@ -34,6 +36,8 @@ function createWeapons(options) {
+     spreadDeg: 0,
+     radius: 0,
+     chain: 0,
++    knockback: 0,
++    evolved: false,
+     maxLevel: 5
+   };
+ 
+@@ -57,23 +61,36 @@ function createWeapons(options) {
+     return true;
+   }
+ 
+-  // 派生当前武器参数：等级成长 × 通用加成
++  // 核心卡：只允许当前武器对应的进化，且一局一次
++  function evolve(coreId) {
++    const def = tables.weapon(state.currentId);
++    if (!def || !def.evolution || def.evolution.coreId !== coreId) return false;
++    if (state.evolved) return false;
++    state.evolved = true;
++    state.evolvedWeapon = state.currentId;
++    return true;
++  }
++
++  // 派生当前武器参数：等级成长 × 通用加成；进化形态用 evolution.attack 且不再吃武器等级
+   function getAttack() {
+     const def = tables.weapon(state.currentId);
+     const level = levelOf(state.currentId);
+-    const grow = level - 1;
++    const evolved = state.evolved && state.evolvedWeapon === state.currentId && !!def.evolution;
++    const base = evolved ? def.evolution.attack : def.attack;
+     const gain = def.levelGain;
++    const grow = evolved ? 0 : level - 1;
+ 
+-    attack.id = def.id;
+-    attack.name = def.name;
+-    attack.mode = def.attack.mode;
++    attack.id = evolved ? def.evolution.id : def.id;
++    attack.name = evolved ? def.evolution.name : def.name;
++    attack.mode = base.mode;
+     attack.level = level;
+-    attack.damage = def.attack.damage *
++    attack.evolved = evolved;
++    attack.damage = base.damage *
+       (1 + gain.dmgPctPerLevel * grow) *
+       (1 + (stats.values.dmgPct || 0));
+ 
+     // 攻速：武器等级内加算，跨来源（等级 × 卡牌）乘算；总加成钳制在 +80%（间隔系数 ≥ 0.2）
+-    const levelSpeed = 1 - gain.attackSpeedPctPerLevel * grow;
++    const levelSpeed = evolved ? 1 : 1 - gain.attackSpeedPctPerLevel * grow;
+     const cardSpeed = Math.min(Math.max(stats.values.attackSpeedPct || 0, 0), 0.8);
+     let speedFactor = levelSpeed * (1 - cardSpeed);
+     if (speedFactor < 0.2) {
+@@ -84,20 +101,29 @@ function createWeapons(options) {
+         console.warn('攻速加成超过 +80%，已按上限钳制');
+       }
+     }
+-    const isOrbit = def.attack.mode === 'orbit';
++    const isOrbit = base.mode === 'orbit';
+     const projectileAdd = Math.round(stats.values.projectileAdd || 0);
+     const pierceAdd = Math.round(stats.values.pierceAdd || 0);
+     const arcChainAdd = Math.round(stats.values.arcChainAdd || 0);
+-    attack.interval = Math.max(0.05, def.attack.interval * speedFactor);
+-    // 弹道武器加弹数；环绕武器用半径判定，弹数保持表值 0
+-    attack.count = isOrbit ? def.attack.count : def.attack.count + projectileAdd;
+-    attack.range = def.attack.range;
+-    attack.pierce = isOrbit ? 0 : def.attack.pierce + pierceAdd;
+-    attack.spreadDeg = def.attack.spreadDeg || 0;
++    attack.interval = Math.max(0.05, base.interval * speedFactor);
++    attack.knockback = base.knockback || 0;
++    if (evolved) {
++      // 进化后只吃通用伤害/暴击/攻速，弹数、穿透、半径、链数按进化表固定
++      attack.count = base.count;
++      attack.pierce = base.pierce;
++      attack.radius = base.radius || 0;
++      attack.chain = base.chain || 0;
++    } else {
++      // 弹道武器加弹数；环绕武器用半径判定，弹数保持表值 0
++      attack.count = isOrbit ? base.count : base.count + projectileAdd;
++      attack.pierce = isOrbit ? 0 : base.pierce + pierceAdd;
++      attack.radius = (base.radius || 0) * (1 + (stats.values.arcRadiusPct || 0));
++      // 链击：pierce 在环绕模式下按每层 +1 转成链击；有显式 arcChainAdd 时以卡面为准，避免重复累加
++      attack.chain = (base.chain || 0) + (isOrbit ? (arcChainAdd || pierceAdd) : 0);
++    }
++    attack.range = base.range;
++    attack.spreadDeg = base.spreadDeg || 0;
+     attack.spreadRad = attack.spreadDeg * Math.PI / 180;
+-    attack.radius = (def.attack.radius || 0) * (1 + (stats.values.arcRadiusPct || 0));
+-    // 链击：pierce 在环绕模式下按每层 +1 转成链击；有显式 arcChainAdd 时以卡面为准，避免重复累加
+-    attack.chain = (def.attack.chain || 0) + (isOrbit ? (arcChainAdd || pierceAdd) : 0);
+     attack.maxLevel = def.maxLevel;
+     return attack;
+   }
+@@ -107,7 +133,8 @@ function createWeapons(options) {
+     getAttack: getAttack,
+     levelOf: levelOf,
+     levelUp: levelUp,
+-    setWeapon: setWeapon
++    setWeapon: setWeapon,
++    evolve: evolve
+   };
+ }
+ 

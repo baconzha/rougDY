@@ -1,0 +1,552 @@
+[
+  {
+    "id": "E01",
+    "name": "三形态数值与字段：聚能 28/0.55/p3/r700；碎裂 9×5/0.85/55°/kb120；雷暴 14/0.35/r140/chain2",
+    "pass": true,
+    "evidence": {
+      "laser": {
+        "id": "laser",
+        "name": "聚能激光",
+        "mode": "beam",
+        "level": 1,
+        "evolved": true,
+        "damage": 28,
+        "interval": 0.55,
+        "count": 1,
+        "range": 700,
+        "pierce": 3,
+        "radius": 0,
+        "chain": 0,
+        "knockback": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5
+      },
+      "storm": {
+        "id": "storm",
+        "name": "碎裂风暴",
+        "mode": "projectile",
+        "level": 1,
+        "evolved": true,
+        "damage": 9,
+        "interval": 0.85,
+        "count": 5,
+        "range": 300,
+        "pierce": 0,
+        "radius": 0,
+        "chain": 0,
+        "knockback": 120,
+        "spreadDeg": 55,
+        "maxLevel": 5
+      },
+      "thunder": {
+        "id": "thunder",
+        "name": "雷暴领域",
+        "mode": "orbit",
+        "level": 1,
+        "evolved": true,
+        "damage": 14,
+        "interval": 0.35,
+        "count": 0,
+        "range": 0,
+        "pierce": 0,
+        "radius": 140,
+        "chain": 2,
+        "knockback": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5
+      }
+    }
+  },
+  {
+    "id": "E02",
+    "name": "进化基础 DPS：脉冲 50.9 / 散射 52.9 / 电弧 40.0（伤害÷间隔，单目标、不计链与穿透）",
+    "pass": true,
+    "evidence": {
+      "laser": {
+        "damage": 28,
+        "count": 1,
+        "interval": 0.55,
+        "perVolley": 28,
+        "dps": 50.9091,
+        "dps1": 50.9
+      },
+      "storm": {
+        "damage": 9,
+        "count": 5,
+        "interval": 0.85,
+        "perVolley": 45,
+        "dps": 52.9412,
+        "dps1": 52.9
+      },
+      "thunder": {
+        "damage": 14,
+        "count": 0,
+        "interval": 0.35,
+        "perVolley": 14,
+        "dps": 40,
+        "dps1": 40
+      }
+    }
+  },
+  {
+    "id": "E03",
+    "name": "通用 dmgPct 15% 与 attackSpeedPct 24% 在进化形态仍生效（28×1.15=32.2、0.55×0.76=0.418；45×1.15=51.75、0.85×0.76=0.646；14×1.15=16.1、0.35×0.76=0.266）",
+    "pass": true,
+    "evidence": {
+      "laser": {
+        "damage": 32.199999999999996,
+        "interval": 0.418
+      },
+      "storm": {
+        "damage": 10.35,
+        "interval": 0.646
+      },
+      "thunder": {
+        "damage": 16.099999999999998,
+        "interval": 0.266
+      }
+    }
+  },
+  {
+    "id": "E04",
+    "name": "通用暴击在进化形态仍生效：雷暴 14×1.5=21、激光 28×1.5=42（critRateAdd=1 时必暴）",
+    "pass": true,
+    "evidence": {
+      "thunderHp": 979,
+      "thunderExpect": 979,
+      "laserHp": 958,
+      "laserExpect": 958,
+      "thunderLastCrit": true
+    }
+  },
+  {
+    "id": "E05",
+    "name": "进化后不再吃武器等级成长：Lv5 进化仍为 28/0.55、9/0.85、14/0.35（等级字段保留 5）",
+    "pass": true,
+    "evidence": {
+      "laser": {
+        "level": 5,
+        "damage": 28,
+        "interval": 0.55
+      },
+      "storm": {
+        "level": 5,
+        "damage": 9,
+        "interval": 0.85
+      },
+      "thunder": {
+        "level": 5,
+        "damage": 14,
+        "interval": 0.35
+      }
+    }
+  },
+  {
+    "id": "E06",
+    "name": "形态字段锁定：弹数分裂/穿透/电弧链/半径加成叠满后，激光仍 1 发/穿透 3、碎裂仍 5 发 55°、雷暴仍半径 140 链 2",
+    "pass": true,
+    "evidence": {
+      "buffs": {
+        "dmgPct": 0.15,
+        "attackSpeedPct": 0.2,
+        "projectileAdd": 2,
+        "pierceAdd": 2,
+        "arcChainAdd": 2,
+        "arcRadiusPct": 0.2
+      },
+      "laser": {
+        "count": 1,
+        "pierce": 3,
+        "radius": 0,
+        "chain": 0
+      },
+      "storm": {
+        "count": 5,
+        "spreadDeg": 55,
+        "knockback": 120
+      },
+      "thunder": {
+        "count": 0,
+        "radius": 140,
+        "chain": 2
+      }
+    }
+  },
+  {
+    "id": "E07",
+    "name": "进化前：当前武器核心卡与武器升级卡可入池，其他武器核心/升级卡不入池（120 次抽取）",
+    "pass": true,
+    "evidence": {
+      "draws": 360,
+      "hasCorePulse": true,
+      "hasWeaponPulse": true,
+      "otherCores": [
+        false,
+        false
+      ],
+      "otherWeaponCards": [
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "id": "E08",
+    "name": "进化后：所有核心卡与武器升级卡从卡池剔除，仍能抽到通用卡（200 次抽取）",
+    "pass": true,
+    "evidence": {
+      "evolved": "laser",
+      "draws": 600,
+      "leakedCores": [],
+      "leakedWeapon": [],
+      "sample": [
+        "power",
+        "magnet",
+        "multishot",
+        "hp",
+        "magnet",
+        "rapid",
+        "move",
+        "power",
+        "rapid"
+      ]
+    }
+  },
+  {
+    "id": "E09",
+    "name": "选核心卡即进化：状态、cores、maxed 同步；武器等级为 Lv1（GD-04 要求 Lv5 后才出进化卡，本实现未校验）",
+    "pass": true,
+    "evidence": {
+      "before": {
+        "id": "pulse",
+        "damage": 12,
+        "level": 1
+      },
+      "after": {
+        "id": "laser",
+        "damage": 28,
+        "level": 1
+      },
+      "levels": {
+        "core_pulse": 1
+      },
+      "cores": [
+        "pulse"
+      ],
+      "maxed": [
+        "core_pulse"
+      ],
+      "weaponLevelAtEvolution": 1
+    }
+  },
+  {
+    "id": "E10",
+    "name": "进化只允许一次且只认当前武器核心：重复/错配返回 false 且不改变形态",
+    "pass": true,
+    "evidence": {
+      "first": true,
+      "again": false,
+      "wrongWhileEvolved": false,
+      "wrongCore": false,
+      "okCore": true,
+      "arcAfter": "thunder"
+    }
+  },
+  {
+    "id": "E11",
+    "name": "链 2 距离：160/190/200 命中（各 14），200.0001/230 不打；140.0 仅 AOE 结算一次（986 而非 972）",
+    "pass": true,
+    "evidence": {
+      "140": {
+        "trigHp": 986,
+        "hp": 986,
+        "slow": 0,
+        "chain": 2
+      },
+      "160": {
+        "trigHp": 986,
+        "hp": 986,
+        "slow": 0,
+        "chain": 2
+      },
+      "190": {
+        "trigHp": 986,
+        "hp": 986,
+        "slow": 0,
+        "chain": 2
+      },
+      "200": {
+        "trigHp": 986,
+        "hp": 986,
+        "slow": 0,
+        "chain": 2
+      },
+      "230": {
+        "trigHp": 986,
+        "hp": 1000,
+        "slow": 0,
+        "chain": 2
+      },
+      "199.9": {
+        "trigHp": 986,
+        "hp": 986,
+        "slow": 0,
+        "chain": 2
+      },
+      "200.0001": {
+        "trigHp": 986,
+        "hp": 1000,
+        "slow": 0,
+        "chain": 2
+      }
+    }
+  },
+  {
+    "id": "E12",
+    "name": "链 2 只取半径外最近 2 个：160/170 命中 14，190/230 满血",
+    "pass": true,
+    "evidence": {
+      "hps": {
+        "160": 986,
+        "170": 986,
+        "190": 1000,
+        "230": 1000
+      },
+      "trigHp": 986,
+      "chain": 2
+    }
+  },
+  {
+    "id": "E13",
+    "name": "链击只结算伤害：链目标 B/C 不冻结、不爆炸、不再链（D 满血）；A 正常触发冻结与爆炸",
+    "pass": true,
+    "evidence": {
+      "aHp": 986,
+      "aSlow": 0.9833333333333333,
+      "aTick": 1,
+      "bHp": 986,
+      "bSlow": 0,
+      "bTick": -1,
+      "cHp": 986,
+      "cSlow": 0,
+      "cTick": -1,
+      "dHp": 1000,
+      "tick": 2,
+      "note": "D 距 C 40px（爆炸半径 40）、距玩家 230（>链距 200）；C 若触发爆炸，D 必掉血"
+    }
+  },
+  {
+    "id": "E14",
+    "name": "击退 120：碎裂风暴命中后敌人沿玩家→敌人方向被推 120px（500→620，y 不变），伤害 9",
+    "pass": true,
+    "evidence": {
+      "x": 620,
+      "y": 640,
+      "hp": 991,
+      "expectX": 620,
+      "attack": {
+        "knockback": 120,
+        "damage": 9,
+        "count": 5
+      }
+    }
+  },
+  {
+    "id": "E15",
+    "name": "击退方向沿「玩家→敌人」径向：斜向目标位移 120px 且与径向夹角 < 2°",
+    "pass": true,
+    "evidence": {
+      "start": [
+        500,
+        500
+      ],
+      "end": [
+        584.853,
+        415.147
+      ],
+      "displacement": 120,
+      "dot": 1,
+      "hp": 991
+    }
+  },
+  {
+    "id": "E16",
+    "name": "击退被场地边界钳制：640+120 超过 720-r(14)=706，实际停在 706",
+    "pass": true,
+    "evidence": {
+      "x": 706,
+      "y": 640,
+      "clampAt": 706,
+      "radius": 14,
+      "hp": 991
+    }
+  },
+  {
+    "id": "E17",
+    "name": "击退只属于进化散射：普通散射/脉冲/激光/雷暴命中后敌人位置不变",
+    "pass": true,
+    "evidence": {
+      "scatterBase": {
+        "x": 500,
+        "y": 640,
+        "hp": 993,
+        "trigHp": null,
+        "knockback": 0
+      },
+      "pulseBase": {
+        "x": 500,
+        "y": 640,
+        "hp": 988,
+        "trigHp": null,
+        "knockback": 0
+      },
+      "laser": {
+        "x": 500,
+        "y": 640,
+        "hp": 972,
+        "trigHp": null,
+        "knockback": 0
+      },
+      "thunder": {
+        "x": 520,
+        "y": 640,
+        "hp": 986,
+        "trigHp": 986,
+        "knockback": 0
+      }
+    }
+  },
+  {
+    "id": "E18",
+    "name": "击退后同帧判定用实时位置：同帧第二发子弹不会在旧位置重复命中（只掉 9、只推一次到 620）",
+    "pass": true,
+    "evidence": {
+      "hp": 991,
+      "x": 620,
+      "note": "网格按实体引用查询、读实时坐标，故不会幽灵命中"
+    }
+  },
+  {
+    "id": "E19",
+    "name": "调试切武器不泄漏进化形态（散射仍 7/1.1/3 发），但进化标志是全局的：散射升级卡同样被剔除（观察）",
+    "pass": true,
+    "evidence": {
+      "laser": {
+        "id": "laser",
+        "damage": 28
+      },
+      "scatter": {
+        "id": "scatter",
+        "damage": 7,
+        "count": 3,
+        "interval": 1.1
+      },
+      "back": "laser",
+      "weaponScatterOffered": false,
+      "note": "正式局内不切武器时无影响；仅供确认全局 evolved 标志的边界"
+    }
+  },
+  {
+    "id": "E20",
+    "name": "进化后战斗探针射程语义：下一次 update 起激光 weaponRange 700、雷暴 140；进化当帧仍为旧值（观察）",
+    "pass": true,
+    "evidence": {
+      "laserBeforeUpdate": 520,
+      "laserAfterFire": 700,
+      "thunderBeforeUpdate": 90,
+      "thunderAfterFire": 140,
+      "note": "进化当帧（面板选完到下一次 update 之间）weaponRange 仍是旧值 520/90，UI 若在这 1 帧读会比武器名/伤害旧一拍"
+    }
+  },
+  {
+    "id": "E21",
+    "name": "进化后攻速上限仍生效：attackSpeedPct 0.8 时激光间隔 0.55×0.2=0.11，speedCapped=true",
+    "pass": true,
+    "evidence": {
+      "interval": 0.11000000000000001,
+      "speedCapped": true
+    }
+  },
+  {
+    "id": "E22",
+    "name": "接口差异：LEVEL_UP_RULES.evolutionCard（需 Lv5 + 持核心 → 进化卡）未被实现，核心卡在 Lv1 即可直接进化",
+    "pass": true,
+    "evidence": {
+      "rule": {
+        "requiredWeaponLevel": 5,
+        "skipRetryWeightPct": 50
+      },
+      "evolvedAt": {
+        "level": 1,
+        "evolved": true
+      },
+      "note": "GD-04 §3 第 2 步要求 Lv5 且持核心时本抽必出进化卡；当前实现是核心卡立即进化，跳过了进化卡与 50% 重试"
+    }
+  },
+  {
+    "id": "E23",
+    "name": "进化不重置武器等级：另两把武器等级保持（散射 3、电弧 1）",
+    "pass": true,
+    "evidence": {
+      "before": {
+        "pulse": 1,
+        "scatter": 3,
+        "arc": 1
+      },
+      "after": {
+        "pulse": 1,
+        "scatter": 3,
+        "arc": 1
+      }
+    }
+  },
+  {
+    "id": "E24",
+    "name": "观察：进化后穿透/分裂卡仍在池里，但对激光不再产生任何效果（空卡）",
+    "pass": true,
+    "evidence": {
+      "pierceOffered": true,
+      "multishotOffered": true,
+      "before": {
+        "count": 1,
+        "pierce": 3,
+        "chain": 0
+      },
+      "afterBuffs": {
+        "count": 1,
+        "pierce": 3,
+        "chain": 0
+      },
+      "note": "形态字段锁定导致这两张卡在进化形态下无加成；电弧进化后同理（链与半径锁定）"
+    }
+  },
+  {
+    "id": "E25",
+    "name": "观察：击杀当帧仍执行击退，经验掉落点落在被推远 120px 的位置（500→620）",
+    "pass": true,
+    "evidence": {
+      "drops": [
+        {
+          "x": 620,
+          "y": 640
+        }
+      ],
+      "kills": 1,
+      "note": "拾取半径 80，掉落点被推远可能让宝石落在拾取圈外"
+    }
+  },
+  {
+    "id": "E26",
+    "name": "观察：非当前武器核心卡若被绕过卡池选中，不会进化但 cores 仍记入（卡池不可达，仅记录）",
+    "pass": true,
+    "evidence": {
+      "chooseReturn": true,
+      "evolved": false,
+      "attackId": "pulse",
+      "cores": [
+        "scatter"
+      ],
+      "note": "applyCard 先 evolve(card.id) 再无条件 push cores；正常抽卡路径下 requireWeapon 过滤使其不可达"
+    }
+  }
+]

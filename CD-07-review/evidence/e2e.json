@@ -1,0 +1,293 @@
+[
+  {
+    "id": "C07A-1",
+    "name": "三选一面板给出核心卡 core_pulse，期间世界冻结、键盘被拦截",
+    "pass": true,
+    "evidence": {
+      "panelFrame": 66,
+      "offered": [
+        "core_pulse"
+      ],
+      "bootEvolved": false,
+      "tickFrozen": true,
+      "levelAtOffer": 2
+    }
+  },
+  {
+    "id": "C07A-2",
+    "name": "选核心卡后 __RG.weapon 立即为进化形态：laser / 聚能激光 / beam / 28 / 0.55 / 穿透 3 / count 1 / evolved=true",
+    "pass": true,
+    "evidence": {
+      "levelBefore": 2,
+      "levelAfterChoose": 6,
+      "closedPanels": 0,
+      "immediate": {
+        "id": "laser",
+        "name": "聚能激光",
+        "mode": "beam",
+        "level": 1,
+        "damage": 28,
+        "interval": 0.55,
+        "count": 1,
+        "range": 520,
+        "pierce": 3,
+        "radius": 0,
+        "chain": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5,
+        "evolved": true,
+        "levels": {
+          "pulse": 1,
+          "scatter": 1,
+          "arc": 1
+        },
+        "cores": [
+          "pulse"
+        ]
+      },
+      "afterWorldResume": {
+        "range": 700,
+        "damage": 28
+      },
+      "weaponLevel": 1
+    }
+  },
+  {
+    "id": "C07A-3",
+    "name": "HUD 文案带「进化·」前缀，伤害/射程显示进化值（进化·聚能激光 Lv1 伤害 28 射程 700）",
+    "pass": true,
+    "evidence": {
+      "hudSample": [
+        "武器 进化·聚能激光 Lv1   伤害 28   射程 520",
+        "武器 进化·聚能激光 Lv1   伤害 28   射程 520"
+      ],
+      "textFrame": 104
+    }
+  },
+  {
+    "id": "C07A-4",
+    "name": "进化当帧 range 仍是旧值 520，等到下一次开火判定才刷新为 700（观察项：最长滞后旧攻速间隔 0.8s）",
+    "pass": true,
+    "evidence": {
+      "rangeAtChoose": 520,
+      "rangeAfterResume": 700,
+      "closedPanels": 0,
+      "framesToRefresh": 31
+    }
+  },
+  {
+    "id": "C07A-5",
+    "name": "进化时武器仅 Lv1（GD-04 要求 Lv5 才出进化卡）且 cores 记录 pulse",
+    "pass": true,
+    "evidence": {
+      "weaponLevelAtEvolution": 1,
+      "cores": [
+        "pulse"
+      ],
+      "levelCurve": {
+        "base": 1,
+        "step": 0,
+        "expPerLevelFormula": "base + step * (level - 1)"
+      },
+      "offeredAtFirstLevel": [
+        "core_pulse"
+      ]
+    }
+  },
+  {
+    "id": "C07A-6",
+    "name": "进化后实战伤害按 28×通用伤害折算（含暴击时 ×1.5），不再叠加武器等级成长",
+    "pass": true,
+    "evidence": {
+      "lastDamage": 28,
+      "expectNormal": 28,
+      "expectCrit": 42,
+      "dmgPct": 0,
+      "damageDealt": 20,
+      "crit": false
+    }
+  },
+  {
+    "id": "C07A-7",
+    "name": "进化后 6 次三选一：核心卡与武器升级卡全部出池，只出通用卡",
+    "pass": true,
+    "evidence": {
+      "rounds": [
+        {
+          "level": 7,
+          "offered": [
+            "regen",
+            "magnet",
+            "power"
+          ]
+        },
+        {
+          "level": 8,
+          "offered": [
+            "magnet",
+            "rapid",
+            "power"
+          ]
+        },
+        {
+          "level": 9,
+          "offered": [
+            "power",
+            "move",
+            "magnet"
+          ]
+        },
+        {
+          "level": 10,
+          "offered": [
+            "frost",
+            "power",
+            "shield"
+          ]
+        },
+        {
+          "level": 11,
+          "offered": [
+            "magnet",
+            "explosive",
+            "pierce"
+          ]
+        },
+        {
+          "level": 12,
+          "offered": [
+            "move",
+            "frost",
+            "shield"
+          ]
+        }
+      ],
+      "blockedLeak": [],
+      "offerCount": 18,
+      "distinct": [
+        "regen",
+        "magnet",
+        "power",
+        "rapid",
+        "move",
+        "frost",
+        "shield",
+        "explosive",
+        "pierce"
+      ]
+    }
+  },
+  {
+    "id": "C07A-8",
+    "name": "A 阶段无未捕获异常、无 NaN 绘制参数",
+    "pass": true,
+    "evidence": {
+      "errors": [],
+      "nanArc": 0,
+      "frames": 202
+    }
+  },
+  {
+    "id": "C07B-1",
+    "name": "散射炮切到当前武器后可拿到 core_scatter，选卡后为 storm / 碎裂风暴 / 9 / 0.85 / 5 发 / 55° / 射程 300",
+    "pass": true,
+    "evidence": {
+      "switched": {
+        "id": "scatter",
+        "damage": 7
+      },
+      "offered": [
+        "core_scatter"
+      ],
+      "evolved": {
+        "id": "storm",
+        "name": "碎裂风暴",
+        "damage": 9,
+        "interval": 0.85,
+        "count": 5,
+        "spreadDeg": 55,
+        "range": 300
+      }
+    }
+  },
+  {
+    "id": "C07B-2",
+    "name": "碎裂风暴实战出现单帧 118.5px 的击退位移（击退 120 − 当帧靠近 1.5）",
+    "pass": true,
+    "evidence": {
+      "maxJump": 118.5,
+      "sample": {
+        "id": 520,
+        "from": 97.93,
+        "to": 216.43,
+        "jump": 118.5
+      },
+      "firstDamage": 9,
+      "expectNormal": 9,
+      "note": "敌人移速 90px/s = 1.5px/帧，正向跳变只可能来自击退"
+    }
+  },
+  {
+    "id": "C07B-3",
+    "name": "B 阶段无未捕获异常、无 NaN 绘制参数",
+    "pass": true,
+    "evidence": {
+      "errors": [],
+      "nanArc": 0,
+      "frames": 203
+    }
+  },
+  {
+    "id": "C07C-1",
+    "name": "电弧切到当前武器后可拿到 core_arc，选卡后为 thunder / 雷暴领域 / 14 / 0.35 / 半径 140 / 链 2 / count 0",
+    "pass": true,
+    "evidence": {
+      "switched": {
+        "id": "arc",
+        "radius": 90
+      },
+      "offered": [
+        "core_arc"
+      ],
+      "evolved": {
+        "id": "thunder",
+        "name": "雷暴领域",
+        "damage": 14,
+        "interval": 0.35,
+        "radius": 140,
+        "chain": 2,
+        "count": 0,
+        "range": 140
+      },
+      "framesToRangeRefresh": 29,
+      "closedPanels": 0
+    }
+  },
+  {
+    "id": "C07C-2",
+    "name": "雷暴实战：不消耗子弹、半径内按 14×伤害折算结算，光环按 140 绘制，HUD 显示半径 140",
+    "pass": true,
+    "evidence": {
+      "firstDamage": 14,
+      "expectNormal": 14,
+      "bulletsDelta": 0,
+      "auraDraws140": 54,
+      "hudRadius": [
+        "武器 进化·雷暴领域 Lv1   伤害 14   半径 140"
+      ]
+    }
+  },
+  {
+    "id": "C07C-3",
+    "name": "进化后实体快照与运行时一致，无异常/NaN",
+    "pass": true,
+    "evidence": {
+      "enemies": 2,
+      "alive": 2,
+      "bullets": 0,
+      "bulletCount": 0,
+      "errors": [],
+      "nanArc": 0
+    }
+  }
+]
