@@ -1,0 +1,357 @@
+[
+  {
+    "id": "A01c",
+    "name": "首帧（未跑 update）__RG.weapon.range 即为 520，不再是 0",
+    "pass": true,
+    "evidence": {
+      "firstFrame": {
+        "range": 520,
+        "count": 1,
+        "maxLevel": 5,
+        "cooldown": 0,
+        "cooldownPct": 0,
+        "spreadDeg": 0
+      }
+    }
+  },
+  {
+    "id": "A01",
+    "name": "启动：__RG.weapon 为脉冲步枪 Lv1（12 / 0.8s / 1 发 / 520），三把武器等级均为 1",
+    "pass": true,
+    "evidence": {
+      "weapon": {
+        "id": "pulse",
+        "name": "脉冲步枪",
+        "mode": "projectile",
+        "level": 1,
+        "damage": 12,
+        "interval": 0.8,
+        "count": 1,
+        "range": 520,
+        "pierce": 0,
+        "radius": 0,
+        "chain": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5,
+        "cooldown": 0.8,
+        "cooldownPct": 1,
+        "levels": {
+          "pulse": 1,
+          "scatter": 1,
+          "arc": 1
+        }
+      },
+      "entities": {
+        "enemies": 1,
+        "bullets": 1
+      }
+    }
+  },
+  {
+    "id": "A01b",
+    "name": "武器调试切换默认关闭（按 2 无效），打开 __RG.debug.weaponSwitch 后才可切",
+    "pass": true,
+    "evidence": {
+      "weaponWithGateOff": "pulse",
+      "debug": true
+    }
+  },
+  {
+    "id": "A02",
+    "name": "按 2 切散射：__RG.weapon 7 / 1.1s / 3 发 / 300，单次开火 3 发、扇形 30°",
+    "pass": true,
+    "evidence": {
+      "weapon": {
+        "id": "scatter",
+        "name": "散射炮",
+        "mode": "projectile",
+        "level": 1,
+        "damage": 7,
+        "interval": 1.1,
+        "count": 3,
+        "range": 300,
+        "pierce": 0,
+        "radius": 0,
+        "chain": 0,
+        "spreadDeg": 30,
+        "maxLevel": 5,
+        "cooldown": 1.1,
+        "cooldownPct": 1,
+        "levels": {
+          "pulse": 1,
+          "scatter": 1,
+          "arc": 1
+        }
+      },
+      "allBulletAngles": [
+        86.1,
+        71.1,
+        86.1,
+        101.1
+      ],
+      "scatterAngles": [
+        71.1,
+        86.1,
+        101.1
+      ],
+      "bulletsFiredDelta": 3,
+      "bulletsInProbe": 4
+    }
+  },
+  {
+    "id": "A03",
+    "name": "按 3 切电弧：mode=orbit、半径/射程探针 90、count 0；不消耗子弹，周期对半径内结算",
+    "pass": true,
+    "evidence": {
+      "weapon": {
+        "id": "arc",
+        "name": "电弧环",
+        "mode": "orbit",
+        "level": 1,
+        "damage": 7,
+        "interval": 0.5,
+        "count": 0,
+        "range": 90,
+        "pierce": 0,
+        "radius": 90,
+        "chain": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5,
+        "cooldown": 0,
+        "cooldownPct": 0,
+        "levels": {
+          "pulse": 1,
+          "scatter": 1,
+          "arc": 1
+        }
+      },
+      "endWeapon": {
+        "id": "arc",
+        "name": "电弧环",
+        "mode": "orbit",
+        "level": 1,
+        "damage": 7,
+        "interval": 0.5,
+        "count": 0,
+        "range": 90,
+        "pierce": 0,
+        "radius": 90,
+        "chain": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5,
+        "cooldown": 0.483,
+        "cooldownPct": 0.967,
+        "levels": {
+          "pulse": 1,
+          "scatter": 1,
+          "arc": 1
+        }
+      },
+      "damageDelta": 20,
+      "bulletsFiredDelta": 0,
+      "sawZeroBullets": true,
+      "lastDamage": 7,
+      "weaponRangeProbe": 90,
+      "bulletRangeProbe": 90
+    }
+  },
+  {
+    "id": "A04",
+    "name": "按 1 切回脉冲，等级与派生值保持（切换不重置）",
+    "pass": true,
+    "evidence": {
+      "weapon": {
+        "id": "pulse",
+        "name": "脉冲步枪",
+        "mode": "projectile",
+        "level": 1,
+        "damage": 12,
+        "interval": 0.8,
+        "count": 1,
+        "range": 520,
+        "pierce": 0,
+        "radius": 0,
+        "chain": 0,
+        "spreadDeg": 0,
+        "maxLevel": 5,
+        "cooldown": 0,
+        "cooldownPct": 0,
+        "levels": {
+          "pulse": 1,
+          "scatter": 1,
+          "arc": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "A05",
+    "name": "__RG.entities 与运行时实体数量一致（ui 可直接只读渲染），长跑无异常",
+    "pass": true,
+    "evidence": {
+      "entities": {
+        "enemies": 0,
+        "aliveEnemies": 0,
+        "bullets": 0,
+        "bulletCount": 0,
+        "gems": 3,
+        "gemCount": 3,
+        "numbers": 1,
+        "numberCount": 1
+      },
+      "errors": [],
+      "frames": 310,
+      "poolActive": {
+        "enemies": 0,
+        "bullets": 0
+      },
+      "grid": {
+        "inserted": 0,
+        "queries": 398
+      }
+    }
+  },
+  {
+    "id": "A06",
+    "name": "__RG.weapon 字段齐全：spreadDeg / maxLevel / cooldown / cooldownPct / chain 均可读",
+    "pass": true,
+    "evidence": {
+      "types": {
+        "id": "string",
+        "name": "string",
+        "mode": "string",
+        "level": "number",
+        "damage": "number",
+        "interval": "number",
+        "count": "number",
+        "range": "number",
+        "pierce": "number",
+        "radius": "number",
+        "chain": "number",
+        "spreadDeg": "number",
+        "maxLevel": "number",
+        "cooldown": "number",
+        "cooldownPct": "number"
+      },
+      "levels": {
+        "pulse": 1,
+        "scatter": 1,
+        "arc": 1
+      },
+      "values": {
+        "spreadDeg": 0,
+        "maxLevel": 5,
+        "chain": 0,
+        "cooldown": 0.5,
+        "cooldownPct": 0.625,
+        "speedCapped": false
+      }
+    }
+  },
+  {
+    "id": "A11",
+    "name": "冲刺冷却 HUD 数据正常（dashCdMax=8、比值有限）且渲染 arc 无 NaN",
+    "pass": true,
+    "evidence": {
+      "dashCd": 8,
+      "dashCdMax": 8,
+      "ratio": 1,
+      "nanArcCalls": 0,
+      "dashing": true
+    }
+  },
+  {
+    "id": "A07",
+    "name": "加速触发三选一：面板开启且 cardCenters 3 个",
+    "pass": true,
+    "evidence": {
+      "panelFrame": 66,
+      "offered": [
+        "weapon_pulse",
+        "magnet",
+        "power"
+      ],
+      "level": 2,
+      "cardCenters": [
+        [
+          360,
+          540
+        ],
+        [
+          360,
+          750
+        ],
+        [
+          360,
+          960
+        ]
+      ]
+    }
+  },
+  {
+    "id": "A08",
+    "name": "三选一期间键盘切武器被拦截（按 2 无效），世界冻结",
+    "pass": true,
+    "evidence": {
+      "weaponBefore": "pulse",
+      "weaponAfter": "pulse",
+      "tickFrozen": true
+    }
+  },
+  {
+    "id": "A09",
+    "name": "选卡后 __RG 立即同步（连锁面板每点一次等级 +1，不再滞后）",
+    "pass": true,
+    "evidence": {
+      "taps": 5,
+      "levels": [
+        {
+          "tap": 1,
+          "before": 2,
+          "afterTap": 3,
+          "afterFrame": 3,
+          "active": true
+        },
+        {
+          "tap": 2,
+          "before": 3,
+          "afterTap": 4,
+          "afterFrame": 4,
+          "active": true
+        },
+        {
+          "tap": 3,
+          "before": 4,
+          "afterTap": 5,
+          "afterFrame": 5,
+          "active": true
+        },
+        {
+          "tap": 4,
+          "before": 5,
+          "afterTap": 6,
+          "afterFrame": 6,
+          "active": true
+        },
+        {
+          "tap": 5,
+          "before": 6,
+          "afterTap": 6,
+          "afterFrame": 6,
+          "active": false
+        }
+      ],
+      "finalLevel": 6
+    }
+  },
+  {
+    "id": "A10",
+    "name": "整轮仿真无未捕获异常",
+    "pass": true,
+    "evidence": {
+      "errors": [],
+      "frames": 82,
+      "drawCalls": 39445
+    }
+  }
+]
