@@ -268,6 +268,9 @@ function createApp() {
     RG.weapon.cooldownPct = Math.round(combat.state.cooldownPct * 1000) / 1000;
     RG.weapon.speedCapped = weapons.state.speedCapped;
     RG.weapon.evolved = attack.evolved === true;
+    // UI 用：持有核心且未进化 / 再满足 Lv5 可进化
+    RG.weapon.coreReady = upgrade.coreReady();
+    RG.weapon.canEvolve = upgrade.canEvolve();
     for (const id in weapons.state.levels) {
       RG.weapon.levels[id] = weapons.state.levels[id];
     }

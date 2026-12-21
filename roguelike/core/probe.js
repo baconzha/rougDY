@@ -135,6 +135,8 @@ const state = {
     cooldownPct: 0,
     speedCapped: false,
     evolved: false,
+    coreReady: false, // 持有对应核心且未进化
+    canEvolve: false, // coreReady + 武器 Lv5，UI 用
     levels: {}
   },
   input: {
