@@ -1,0 +1,314 @@
+{
+  "mode": "assert",
+  "size": [
+    720,
+    1280
+  ],
+  "pass": true,
+  "total": 46,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "720×1280：scale=1、offset=0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "1080×2340：scale=1.5",
+      "pass": true,
+      "detail": 1.5
+    },
+    {
+      "name": "1080×2340：上下留边各 210",
+      "pass": true,
+      "detail": [
+        0,
+        210
+      ]
+    },
+    {
+      "name": "1080×2340：暂停中心反算回逻辑坐标",
+      "pass": true,
+      "detail": {
+        "x": 640,
+        "y": 144
+      }
+    },
+    {
+      "name": "1080×2340：暂停按钮设备坐标命中",
+      "pass": true,
+      "detail": {
+        "x": 960,
+        "y": 426
+      }
+    },
+    {
+      "name": "卡片中心与 AD-04 一致",
+      "pass": true,
+      "detail": [
+        [
+          140,
+          630
+        ],
+        [
+          360,
+          630
+        ],
+        [
+          580,
+          630
+        ]
+      ]
+    },
+    {
+      "name": "三选一第 1 张中心命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "1080×2340：第 1 张按设备坐标命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "三选一第 2 张中心命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "1080×2340：第 2 张按设备坐标命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "三选一第 3 张中心命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "1080×2340：第 3 张按设备坐标命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "卡间空隙不命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "卡片上方不命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "暂停按钮外不命中",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "提示条与摇杆热区无交集",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "提示条与冲刺按钮无交集",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "提示条与 HUD 数值包围盒间距 ≥12px",
+      "pass": true,
+      "detail": {
+        "gaps": {
+          "hp": 164,
+          "timer": 152,
+          "pause": 108,
+          "weapon": 100,
+          "xp": 776
+        },
+        "min": 100
+      }
+    },
+    {
+      "name": "HUD 元素全部避开核心带 y427–860",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "卡片在核心带内但属于暂停态弹层",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "提示 1 单条 ≤14 字",
+      "pass": true,
+      "detail": "拖动屏幕左侧移动"
+    },
+    {
+      "name": "提示 1 显示 ≤3 秒",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "提示 2 单条 ≤14 字",
+      "pass": true,
+      "detail": "武器会自动攻击敌人"
+    },
+    {
+      "name": "提示 2 显示 ≤3 秒",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "提示 3 单条 ≤14 字",
+      "pass": true,
+      "detail": "升级后选择一项强化"
+    },
+    {
+      "name": "提示 3 显示 ≤3 秒",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "同一时刻只命中一条提示",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "卡框 common 帧存在",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "卡框 rare 帧存在",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "卡框 epic 帧存在",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UI 图集在启动后加载成功",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "战斗启动后 tick 推进",
+      "pass": true,
+      "detail": 44
+    },
+    {
+      "name": "HUD 数据齐备（HP/武器/经验）",
+      "pass": true,
+      "detail": {
+        "tick": 44,
+        "paused": false,
+        "hp": 100,
+        "maxHp": 100,
+        "weapon": "pulse",
+        "exp": 0,
+        "expToNext": 8
+      }
+    },
+    {
+      "name": "探针提供摇杆绘制坐标",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "探针提供卡牌层数快照",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "探针提供伤害数字 life",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "点击暂停：RG.paused=true",
+      "pass": true,
+      "detail": {
+        "paused": true,
+        "tick": 44
+      }
+    },
+    {
+      "name": "点击暂停：probe 记录 pause",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "暂停期间 tick 冻结",
+      "pass": true,
+      "detail": {
+        "frozen": 44,
+        "now": 44
+      }
+    },
+    {
+      "name": "提示条不拦截触摸：不触发暂停",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "暂停期间提示区触摸不创建摇杆",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "再次点击暂停：恢复 RG.paused=false",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "恢复后 tick 继续推进",
+      "pass": true,
+      "detail": {
+        "from": 52,
+        "to": 73
+      }
+    },
+    {
+      "name": "提示层无命中：触摸落到摇杆输入",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "摇杆抬起后归位",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "console / onerror 无异常",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "probes": {
+    "before": {
+      "tick": 44,
+      "paused": false,
+      "hp": 100,
+      "maxHp": 100,
+      "weapon": "pulse",
+      "exp": 0,
+      "expToNext": 8
+    },
+    "paused": {
+      "paused": true,
+      "tick": 44
+    },
+    "after": {
+      "tick": 92,
+      "paused": false,
+      "hp": 100,
+      "exp": 0,
+      "kills": 1,
+      "joystickActive": false
+    }
+  },
+  "errors": []
+}
