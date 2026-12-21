@@ -1201,8 +1201,8 @@ fx_crit_00                icon_weapon_pulse          bg_ruins
 | 提交（AD-08 修订） | `c1d2be1 fix(art): 主界面五入口改版、武器改 32px 图标，并同步 GD-06 广告兜底`；`12da8b1 docs(art): 第 21 节按主策确认与 GD-03/GD-06 更新` |
 | 推送（AD-08） | 成功，`origin/feat/art-ad08-screens`；**未合并 main** |
 | 分支（AD-05） | `feat/art-ad05-icons`（自 `d61e39e` 拉出） |
-| 提交（AD-05） | 见本轮提交，资产与文档分两笔（`feat(art): 新增 AD-05 图标图集与进化卡金框` / `docs(art): 新增第 22 节 AD-05 交付记录`） |
-| 推送（AD-05） | 见本轮推送结果；**未合并 main** |
+| 提交（AD-05） | `da0603e feat(art): 新增 AD-05 图标图集与进化卡金框（28 帧）`；`e32c5fb docs(art): 新增第 22 节 AD-05 交付记录并定 21.6 结论` |
+| 推送（AD-05） | 成功，`origin/feat/art-ad05-icons`；**未合并 main**（main 停在 `374b303`） |
 | `assets/manifest.json` | 5 个图集（角色 16 + 敌人 12 + UI 运行时 25 + 图标 28 + 数字源 20，共 101 帧）+ 1 个背景 + `screens`（AD-08 六屏，`runtime:false`）+ `screenSheets`（总览 / 规范表） |
 
 **包体提醒：** `assets/` 目前 2.49 MB，其中**运行时只有 198 KB**（5 个图集 161 KB + `bg_ruins` 37 KB）；其余约 2.3 MB 全是规范/预览图（`art_style/` 453 KB、`ui/` 977 KB（含 AD-08 553 KB）、`preview_*.png` 775 KB、`art_style.md` 69 KB），不参与运行时但计入主包。建议在 AD-12 图集整理时把 `assets/art_style/`、`ui/screens/`、各 `preview_*.png` 移出 `assets/`（例如仓库根 `art/`），`assets/` 只留 `art_style.md` 与运行时图集；六屏 PNG 已量化到 128–224 色，本批预览图量化到 256 色（125 KB，未量化 334 KB）。
