@@ -17,6 +17,10 @@ const createUpgrade = require('../systems/upgrade').createUpgrade;
 const createSpawner = require('../systems/spawn').createSpawner;
 const combatScene = require('./combat_scene');
 const levelupScene = require('./levelup_scene');
+const uiAssets = require('../ui/assets');
+const uiHud = require('../ui/hud');
+const uiTips = require('../ui/tips');
+const uiDamage = require('../ui/damage_numbers');
 
 function createApp() {
   const RG = probe.state;
@@ -121,10 +125,23 @@ function createApp() {
       out.y = number.y;
       out.value = number.value;
       out.crit = number.crit;
+      out.life = number.life;
+      out.lifeMax = tuning.combat.damageNumber.life;
     });
   }
 
   let upgradeVersion = -1;
+  // 玩家主动暂停：只冻结 update，渲染继续，HUD 才能即时反映暂停态；切后台仍走 loop.pause
+  let userPaused = false;
+
+  function setUserPaused(next) {
+    if (userPaused === next) return;
+    userPaused = next;
+    RG.paused = next;
+    if (next) input.reset();
+    probe.mark(next ? 'pause' : 'resume', { tick: RG.tick });
+    syncProbe();
+  }
 
   function copyStats(target, source) {
     target.size = source.size;
@@ -173,6 +190,10 @@ function createApp() {
     RG.input.dirX = joystick.dirX;
     RG.input.dirY = joystick.dirY;
     RG.input.strength = joystick.strength;
+    RG.input.originX = joystick.originX;
+    RG.input.originY = joystick.originY;
+    RG.input.knobX = joystick.knobX;
+    RG.input.knobY = joystick.knobY;
 
     RG.combat.aliveEnemies = combat.state.enemies.length;
     RG.combat.spawned = combat.state.spawned;
@@ -218,6 +239,10 @@ function createApp() {
       const cores = RG.upgrade.cores;
       cores.length = 0;
       for (let i = 0; i < upgradeState.cores.length; i++) cores.push(upgradeState.cores[i]);
+      // 卡牌层数只在版本变化时同步，稳态不产生新对象
+      for (const cardId in upgradeState.levels) {
+        RG.upgrade.levels[cardId] = upgradeState.levels[cardId];
+      }
       const centers = RG.upgrade.cardCenters;
       centers.length = 0;
       if (upgradeState.active) {
@@ -282,7 +307,7 @@ function createApp() {
 
   function update(step) {
     // 三选一期间世界与 tick 一起冻结，只保留渲染
-    if (upgrade.state.active) return;
+    if (upgrade.state.active || userPaused) return;
 
     const started = nowMs();
     RG.tick += 1;
@@ -300,8 +325,12 @@ function createApp() {
   function render(alpha, fps) {
     RG.fps = fps;
     combatScene.render(ctx, viewport, RG, world, alpha);
+    // UI 层只读 __RG 快照：伤害数字 → 教程提示 → HUD → 三选一（覆盖在最上层）
+    uiDamage.render(ctx, viewport, RG);
+    uiTips.render(ctx, viewport, RG);
+    uiHud.render(ctx, viewport, RG);
     if (upgrade.state.active) {
-      levelupScene.render(ctx, viewport, upgrade.state, stats, alpha);
+      levelupScene.render(ctx, viewport, RG);
     }
   }
 
@@ -311,36 +340,46 @@ function createApp() {
     requestFrame: platform.requestFrame
   });
 
-  // 三选一期间触摸只用于选卡，其余时间交给输入层
+  // 触摸路由统一留在 app.js：三选一只选卡；暂停按钮只切暂停；其余交给输入层
   platform.onTouchStart(function (event) {
-    if (!upgrade.state.active) {
-      input.handleTouchStart(event);
+    if (upgrade.state.active) {
+      const touches = event.changedTouches || event.touches || [];
+      if (touches.length === 0) return;
+      const point = screen.toLogical(viewport, touches[0].clientX, touches[0].clientY);
+      const index = levelupScene.hitTest(point.x, point.y, upgrade.state.offered.length);
+      if (index >= 0) {
+        upgrade.choose(index);
+        syncProbe(); // 立刻同步：连锁升级时 __RG 要指向当前这一面
+      }
       return;
     }
+
     const touches = event.changedTouches || event.touches || [];
-    if (touches.length === 0) return;
-    const point = screen.toLogical(viewport, touches[0].clientX, touches[0].clientY);
-    const index = levelupScene.hitTest(point.x, point.y);
-    if (index >= 0) {
-      upgrade.choose(index);
-      syncProbe(); // 立刻同步：连锁升级时 __RG 要指向当前这一面
+    if (touches.length > 0) {
+      const point = screen.toLogical(viewport, touches[0].clientX, touches[0].clientY);
+      if (uiHud.hitTestPause(point.x, point.y)) {
+        setUserPaused(!userPaused);
+        return;
+      }
     }
+    if (userPaused) return;
+    input.handleTouchStart(event);
   });
   platform.onTouchMove(function (event) {
-    if (upgrade.state.active) return;
+    if (upgrade.state.active || userPaused) return;
     input.handleTouchMove(event);
   });
   platform.onTouchEnd(function (event) {
-    if (upgrade.state.active) return;
+    if (upgrade.state.active || userPaused) return;
     input.handleTouchEnd(event);
   });
   platform.onTouchCancel(function (event) {
-    if (upgrade.state.active) return;
+    if (upgrade.state.active || userPaused) return;
     input.handleTouchEnd(event);
   });
   // 三选一期间键盘拦截；1/2/3 只在 __RG.debug.weaponSwitch 打开时作为调试切换
   platform.onKeyDown(function (event) {
-    if (upgrade.state.active) return;
+    if (upgrade.state.active || userPaused) return;
     const key = String(event.key || '');
     if (weaponKeys[key]) {
       if (RG.debug && RG.debug.weaponSwitch === true) combat.setWeapon(weaponKeys[key]);
@@ -349,7 +388,7 @@ function createApp() {
     input.handleKeyDown(event);
   });
   platform.onKeyUp(function (event) {
-    if (upgrade.state.active) return;
+    if (upgrade.state.active || userPaused) return;
     input.handleKeyUp(event);
   });
 
@@ -365,9 +404,11 @@ function createApp() {
   platform.onShow(function () {
     if (!loop.isPaused()) return;
     loop.resume();
-    RG.paused = false;
+    RG.paused = userPaused; // 回前台不覆盖玩家主动暂停
     probe.mark('app_show', { tick: RG.tick });
   });
+
+  uiAssets.load();
 
   RG.scene = 'combat';
   syncProbe();

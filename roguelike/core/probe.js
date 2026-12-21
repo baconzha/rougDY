@@ -59,6 +59,8 @@ const state = {
     pityCounter: 0,
     offered: [],
     offeredRarities: [],
+    // 卡牌当前层数：ui/ 只读它渲染「Lv x/max」，不直接摸 systems/upgrade 的 state
+    levels: {},
     lastChoice: null,
     maxedCards: [],
     cores: [],
@@ -86,6 +88,7 @@ const state = {
     explosiveDmgPct: 0
   },
   // 实体坐标快照：供 ui/ 只读渲染，对象池复用，不暴露控制方法
+  // damageNumbers 额外带 life / lifeMax，ui/damage_numbers.js 用它做淡出
   entities: {
     enemies: [],
     bullets: [],
@@ -140,7 +143,12 @@ const state = {
     joystickActive: false,
     dirX: 0,
     dirY: 0,
-    strength: 0
+    strength: 0,
+    // 浮动摇杆绘制位置（ui/hud.js 只读）
+    originX: 0,
+    originY: 0,
+    knobX: 0,
+    knobY: 0
   },
   lastEvents: [],
   ads: { placement: null, lastResult: null },

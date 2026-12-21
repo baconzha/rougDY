@@ -24,11 +24,11 @@ module.exports = {
     radius: 60,
     deadZone: 8
   },
-  // 占位冲刺按钮几何：正式 UI 由 P2 的 ui/ 接管，这里只保证输入可命中
+  // 冲刺按钮命中几何：按 AD-04 19.2 的 96×96 @ (592, 972) 取圆心/半径，UI 由 ui/hud.js 绘制
   dashButton: {
-    x: 584,
-    y: 1120,
-    radius: 64
+    x: 640,
+    y: 1020,
+    radius: 48
   },
   dash: {
     duration: 0.15 // s，冲刺位移时长（data 只给了距离/冷却/无敌）

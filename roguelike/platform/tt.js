@@ -14,6 +14,14 @@ function createCanvas() {
   return ttApi().createCanvas();
 }
 
+// UI 图集等图片对象：只在这里取平台能力，业务层不直接 new Image
+function createImage() {
+  const api = ttApi();
+  if (api && typeof api.createImage === 'function') return api.createImage();
+  if (typeof Image === 'function') return new Image();
+  return null;
+}
+
 function requestFrame(callback) {
   if (typeof requestAnimationFrame === 'function') {
     return requestAnimationFrame(callback);
@@ -78,6 +86,7 @@ function onKeyUp(handler) {
 module.exports = {
   getSystemInfo: getSystemInfo,
   createCanvas: createCanvas,
+  createImage: createImage,
   requestFrame: requestFrame,
   onShow: onShow,
   onHide: onHide,
