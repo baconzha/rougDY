@@ -295,12 +295,12 @@ function createCombat(options) {
     // 命中点先记下来：伤害数字停在打中的位置，不跟着击退飞走
     const hitX = enemy.state.x;
     const hitY = enemy.state.y - enemy.state.radius;
-    // 先击退再结算伤害：击杀当帧也完成击退，死亡位置/掉落坐标就是被推开的落点
-    applyKnockback(enemy, bullet);
     const crit = rng() < character.base.critRate + valueOf('critRateAdd');
     // 通用伤害加成已在 weapons.getAttack() 里折算进 bullet.damage
     const damage = Math.round(bullet.damage * (crit ? character.base.critMultiplier : 1));
     damageEnemy(enemy, damage);
+    // 击杀当帧不击退：目标已死亡则不加位移，掉落/死亡坐标留在原地
+    if (!enemy.state.dead) applyKnockback(enemy, bullet);
     state.lastDamage = damage;
     state.lastCrit = crit;
     addDamageNumber(hitX, hitY, damage, crit);
