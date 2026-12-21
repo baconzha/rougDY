@@ -27,7 +27,7 @@ function createCombat(options) {
   const bulletPool = createPool('bullets', tuning.pool.bullets, function () {
     return {
       x: 0, y: 0, dirX: 0, dirY: 0, speed: 0, radius: 0,
-      damage: 0, pierceLeft: 0, hitIds: [], distanceLeft: 0, traveled: 0
+      damage: 0, pierceLeft: 0, hitIds: [], distanceLeft: 0, traveled: 0, knockback: 0
     };
   });
   const numberPool = createPool('damageNumbers', tuning.pool.damageNumbers, function () {
@@ -40,6 +40,8 @@ function createCombat(options) {
     height: options.height || screen.DESIGN_HEIGHT,
     maxEntityRadius: tables.maxEnemyRadius
   });
+  const worldWidth = options.width || screen.DESIGN_WIDTH;
+  const worldHeight = options.height || screen.DESIGN_HEIGHT;
 
   const bulletQuery = [];
   const areaQuery = [];
@@ -170,6 +172,7 @@ function createCombat(options) {
       bullet.radius = tuning.projectile.radius;
       bullet.damage = attack.damage;
       bullet.pierceLeft = attack.pierce;
+      bullet.knockback = attack.knockback || 0;
       bullet.hitIds.length = 0;
       bullet.traveled = 0;
       bullet.distanceLeft = budget;
@@ -208,6 +211,7 @@ function createCombat(options) {
     const px = player.state.x;
     const py = player.state.y;
     const radiusSq = attack.radius * attack.radius;
+    const maxChainSq = tuning.chainMaxDistance * tuning.chainMaxDistance; // 临时 200px，待主策确认
 
     chainTargets.length = 0;
     chainDist.length = 0;
@@ -219,6 +223,7 @@ function createCombat(options) {
       const dy = enemy.state.y - py;
       const distanceSq = dx * dx + dy * dy;
       if (distanceSq <= radiusSq) continue; // 半径内已由 AOE 结算
+      if (distanceSq > maxChainSq) continue; // 超过最大链距不弹射
       let pos = chainTargets.length;
       while (pos > 0 && chainDist[pos - 1] > distanceSq) pos -= 1;
       if (pos >= limit) continue;
@@ -279,6 +284,16 @@ function createCombat(options) {
     // 通用伤害加成已在 weapons.getAttack() 里折算进 bullet.damage
     const damage = Math.round(bullet.damage * (crit ? character.base.critMultiplier : 1));
     damageEnemy(enemy, damage);
+    // 击退：沿「玩家 → 敌人」方向推开固定距离（进化「碎裂风暴」120px）
+    if (bullet.knockback > 0) {
+      const stateEnemy = enemy.state;
+      const r = stateEnemy.radius;
+      const kx = stateEnemy.x - player.state.x;
+      const ky = stateEnemy.y - player.state.y;
+      const klen = Math.sqrt(kx * kx + ky * ky) || 1;
+      stateEnemy.x = Math.min(Math.max(stateEnemy.x + kx / klen * bullet.knockback, r), worldWidth - r);
+      stateEnemy.y = Math.min(Math.max(stateEnemy.y + ky / klen * bullet.knockback, r), worldHeight - r);
+    }
     state.lastDamage = damage;
     state.lastCrit = crit;
     addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);

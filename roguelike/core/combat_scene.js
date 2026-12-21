@@ -206,7 +206,7 @@ function drawHud(ctx, w, h, state, world, alpha) {
   ctx.fillStyle = 'rgba(232, 246, 255, 0.55)';
   ctx.font = '22px sans-serif';
   ctx.fillText(
-    '武器 ' + state.weapon.name + ' Lv' + state.weapon.level +
+    '武器 ' + (state.weapon.evolved ? '进化·' : '') + state.weapon.name + ' Lv' + state.weapon.level +
     '   伤害 ' + state.weapon.damage +
     '   ' + (state.weapon.mode === 'orbit' ? '半径 ' + state.weapon.radius : '射程 ' + state.weapon.range),
     w / 2, 372

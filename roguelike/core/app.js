@@ -267,6 +267,7 @@ function createApp() {
     RG.weapon.cooldown = Math.round(combat.state.cooldown * 1000) / 1000;
     RG.weapon.cooldownPct = Math.round(combat.state.cooldownPct * 1000) / 1000;
     RG.weapon.speedCapped = weapons.state.speedCapped;
+    RG.weapon.evolved = attack.evolved === true;
     for (const id in weapons.state.levels) {
       RG.weapon.levels[id] = weapons.state.levels[id];
     }

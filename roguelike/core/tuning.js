@@ -24,6 +24,8 @@ module.exports = {
     radius: 60,
     deadZone: 8
   },
+  // 链击最大距离：临时值 200px，避免链到视野外，待主策确认
+  chainMaxDistance: 200,
   // 占位冲刺按钮几何：正式 UI 由 P2 的 ui/ 接管，这里只保证输入可命中
   dashButton: {
     x: 584,

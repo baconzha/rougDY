@@ -58,6 +58,13 @@ function createUpgrade(options) {
     return !card.requireWeapon || card.requireWeapon === weapons.state.currentId;
   }
 
+  // 进化后：所有核心卡（含另外两张）与武器升级卡都不再入池
+  function isBlockedByEvolution(card) {
+    if (!weapons.state.evolved) return false;
+    if (card.isCore) return true;
+    return !!(card.apply && card.apply.weaponLevelAdd);
+  }
+
   function pickWeighted(list) {
     let total = 0;
     for (let i = 0; i < list.length; i++) total += list[i].weight || 1;
@@ -80,7 +87,7 @@ function createUpgrade(options) {
   function drawOffer() {
     const pool = [];
     for (let i = 0; i < cards.length; i++) {
-      if (!isMaxed(cards[i]) && isWeaponAllowed(cards[i])) pool.push(cards[i]);
+      if (!isMaxed(cards[i]) && isWeaponAllowed(cards[i]) && !isBlockedByEvolution(cards[i])) pool.push(cards[i]);
     }
     const offer = [];
     if (pool.length === 0) return offer;
@@ -226,8 +233,10 @@ function createUpgrade(options) {
       const targetId = card.requireWeapon || weapons.state.currentId;
       for (let i = 0; i < card.apply.weaponLevelAdd; i++) weapons.levelUp(targetId);
     }
-    if (card.isCore && state.cores.indexOf(card.requireWeapon) < 0) {
-      state.cores.push(card.requireWeapon);
+    if (card.isCore) {
+      // 选中核心：当前武器立即切进化形态，其他核心卡随后移出卡池
+      weapons.evolve(card.id);
+      if (state.cores.indexOf(card.requireWeapon) < 0) state.cores.push(card.requireWeapon);
     }
   }
 

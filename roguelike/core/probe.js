@@ -134,6 +134,7 @@ const state = {
     cooldown: 0,
     cooldownPct: 0,
     speedCapped: false,
+    evolved: false,
     levels: {}
   },
   input: {
