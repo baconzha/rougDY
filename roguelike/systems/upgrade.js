@@ -59,17 +59,36 @@ function createUpgrade(options) {
     return !card.requireWeapon || card.requireWeapon === weapons.state.currentId;
   }
 
-  // 进化卡（本实现用「核心卡」承载）：武器 Lv5 且该武器未进化时才存在，不参与普通建池
-  // 规则见 LEVEL_UP_RULES.evolutionCard；「持有对应核心」口径待主策确认（一步进化 vs 核心解锁+派生进化卡）
+  // 进化卡由 weapons.js 的 evolution 派生，不是 upgrades 池里的卡：
+  // 武器 Lv5 + 持有对应核心 + 未进化时才出现，不参与 70/25/5 与保底
+  const evolutionOffer = {
+    id: '', name: '', desc: '', rarity: 'epic', maxStack: 1,
+    apply: {}, requireWeapon: null, isCore: false, isEvolution: true, coreId: ''
+  };
+
   function evolutionCandidate() {
     if (weapons.isEvolved()) return null;
     const id = weapons.state.currentId;
+    if (state.cores.indexOf(id) < 0) return null; // 未持有对应核心
     if (weapons.levelOf(id) < rules.evolutionCard.requiredWeaponLevel) return null;
-    for (let i = 0; i < cards.length; i++) {
-      const card = cards[i];
-      if (card.isCore && card.requireWeapon === id && !isMaxed(card)) return card;
-    }
-    return null;
+    const def = tables.weapon(id);
+    if (!def || !def.evolution) return null;
+    evolutionOffer.id = def.evolution.id;
+    evolutionOffer.name = def.evolution.name;
+    evolutionOffer.desc = def.evolution.desc || '';
+    evolutionOffer.requireWeapon = id;
+    evolutionOffer.coreId = def.evolution.coreId;
+    return evolutionOffer;
+  }
+
+  // 探针口径：持有核心且未进化 / 再满足 Lv5 可进化
+  function coreReady() {
+    return !weapons.isEvolved() && state.cores.indexOf(weapons.state.currentId) >= 0;
+  }
+
+  function canEvolve() {
+    return coreReady() &&
+      weapons.levelOf(weapons.state.currentId) >= rules.evolutionCard.requiredWeaponLevel;
   }
 
   // 进化后只加锁定字段的卡：pierce / multishot 这类不再影响形态的通用卡
@@ -120,7 +139,8 @@ function createUpgrade(options) {
     const pool = [];
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
-      if (card.isCore) continue; // 核心卡只作为进化卡由 evolutionCard 规则出现，不参与建池
+      // 核心卡：未持有该核心才入池（史诗位，正常计入稀有度与保底）
+      if (card.isCore && state.cores.indexOf(card.requireWeapon) >= 0) continue;
       if (!isMaxed(card) && isWeaponAllowed(card) && !isBlockedByEvolution(card)) pool.push(card);
     }
 
@@ -305,9 +325,14 @@ function createUpgrade(options) {
       for (let i = 0; i < card.apply.weaponLevelAdd; i++) weapons.levelUp(targetId);
     }
     if (card.isCore) {
-      // 选中核心：当前武器立即切进化形态（Lv5 门槛由武器层再校验一次），其他核心卡随后移出卡池
-      if (weapons.evolve(card.id) && state.cores.indexOf(card.requireWeapon) < 0) {
-        state.cores.push(card.requireWeapon);
+      // 第一步：选中核心只解锁，记录持有；等 Lv5 出独立进化卡
+      if (state.cores.indexOf(card.requireWeapon) < 0) state.cores.push(card.requireWeapon);
+    }
+    if (card.isEvolution) {
+      // 第二步：选中进化卡才变形，并消耗核心
+      if (weapons.evolve(card.coreId)) {
+        const at = state.cores.indexOf(card.requireWeapon);
+        if (at >= 0) state.cores.splice(at, 1);
       }
     }
   }
@@ -346,7 +371,9 @@ function createUpgrade(options) {
     state: state,
     update: update,
     dropExp: dropExp,
-    choose: choose
+    choose: choose,
+    coreReady: coreReady,
+    canEvolve: canEvolve
   };
 }
 

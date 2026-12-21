@@ -66,7 +66,7 @@ function createWeapons(options) {
     return state.evolved[id || state.currentId] === true;
   }
 
-  // 核心卡：当前武器对应进化 + 武器等级达 Lv5（LEVEL_UP_RULES.evolutionCard）+ 一局一次
+  // 进化卡：当前武器对应进化 + 武器等级达 Lv5（LEVEL_UP_RULES.evolutionCard）+ 一局一次
   function evolve(coreId) {
     const def = tables.weapon(state.currentId);
     if (!def || !def.evolution || def.evolution.coreId !== coreId) return false;
