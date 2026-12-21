@@ -316,6 +316,7 @@ function createApp() {
 
     const started = nowMs();
     RG.tick += 1;
+    tutorial.update(RG.tick);
     const move = input.getMove();
     player.update(step, move.x, move.y, input.consumeDash());
     spawner.update(step);
