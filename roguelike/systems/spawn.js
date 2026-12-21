@@ -15,6 +15,7 @@ function createSpawner(options) {
   const rng = options.rng || Math.random;
   const bands = tables.waves;
   const rules = tables.waveRules;
+  const chestRules = tables.chestRules;
   const spawnRules = rules.spawn;
   const coreIds = ['pulse', 'scatter', 'arc'];
 
@@ -102,14 +103,19 @@ function createSpawner(options) {
     return pool[pool.length - 1].enemy;
   }
 
-  // 宝箱：必掉当前武器核心；已持有/已进化则随机未拥有；三个都没有转 40 金币
-  function openChest() {
+  // 宝箱：按 CHEST_RULES 分两种来源，奖励与兜底金币都读表
+  //   wave_chest（1:00 事件）：必掉当前武器核心 → 已持有/已进化则随机未拥有
+  //   elite（精英死亡）：直接随机未拥有核心
+  //   三个核心都没有（或规则指定）→ 转表里的 coinFallback 金币
+  function openChest(source) {
+    const rules = source === 'elite' ? chestRules.elite : chestRules.waveChest;
+    const kind = source === 'elite' ? 'elite' : 'wave';
     state.chestOpened = true;
     const held = upgrade ? upgrade.state.cores : [];
     const current = weapons ? weapons.state.currentId : null;
     const evolved = function (id) { return weapons ? weapons.isEvolved(id) : false; };
     let target = null;
-    if (current && !evolved(current) && held.indexOf(current) < 0) {
+    if (kind === 'wave' && current && !evolved(current) && held.indexOf(current) < 0) {
       target = current;
     } else {
       const unowned = [];
@@ -120,20 +126,26 @@ function createSpawner(options) {
     }
     if (target && upgrade) {
       upgrade.state.cores.push(target);
-      state.lastChest = { type: 'core', weapon: target };
+      state.lastChest = { type: 'core', weapon: target, source: kind };
     } else {
-      player.state.coins = (player.state.coins || 0) + 40;
-      state.lastChest = { type: 'coins', amount: 40 };
+      const coins = rules.coinFallback;
+      player.state.coins = (player.state.coins || 0) + coins;
+      state.lastChest = { type: 'coins', amount: coins, source: kind };
     }
     return state.lastChest;
   }
 
-  // 精英死亡掉宝箱：与 1:00 固定宝箱走同一条 openChest
+  // 精英死亡掉宝箱：每只精英按 CHEST_RULES.elite.perElite 开箱，与 1:00 宝箱同一入口
   function notifyKill(enemy) {
     const def = tables.enemy(enemy.state.type);
     if (!def || !def.dropChest) return null;
-    state.eliteChests += 1;
-    return openChest();
+    const count = chestRules.elite.perElite;
+    let chest = null;
+    for (let i = 0; i < count; i++) {
+      state.eliteChests += 1;
+      chest = openChest('elite');
+    }
+    return chest;
   }
 
   function fireEvent(event) {
@@ -144,7 +156,7 @@ function createSpawner(options) {
       return;
     }
     if (event.type === 'chest') {
-      openChest();
+      openChest('wave_chest');
       return;
     }
     if (event.type === 'boss_warning') {

@@ -127,6 +127,7 @@ function createWeapons(options) {
       attack.chain = (base.chain || 0) + (isOrbit ? (arcChainAdd || pierceAdd) : 0);
     }
     attack.range = base.range;
+    attack.chainHopRange = def.chainHopRange || 0; // 链击单跳上限，读 data/weapons.js v0.3
     attack.spreadDeg = base.spreadDeg || 0;
     attack.spreadRad = attack.spreadDeg * Math.PI / 180;
     attack.maxLevel = def.maxLevel;

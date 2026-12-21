@@ -24,6 +24,7 @@ module.exports = {
   rules: upgrades.LEVEL_UP_RULES,
   waves: waves,
   waveRules: waves.WAVE_RULES,
+  chestRules: waves.CHEST_RULES,
   // 空间网格查询范围用：全表最大体型
   maxEnemyRadius: (function () {
     let max = 0;

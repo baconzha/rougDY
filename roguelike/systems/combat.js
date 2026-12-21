@@ -211,14 +211,15 @@ function createCombat(options) {
     chainStrike(attack);
   }
 
-  // 链击：AOE 之后逐跳索敌。第一跳从玩家找半径外最近且 ≤ radius + 200；
-  // 后续每跳从当前目标找未命中的敌人且 ≤ 200（200 是单跳上限，临时值待主策确认）；找不到即停、不重复
+  // 链击：AOE 之后逐跳索敌（GD-04 6.3 / data/weapons.js chainHopRange）
+  // 第一跳：玩家 → 半径外最近且 ≤ radius + hop；后续：当前目标 → 未命中且 ≤ hop；找不到即停、不重复
   function chainStrike(attack) {
     const limit = attack.chain | 0;
-    if (limit <= 0) return;
+    const hop = attack.chainHopRange || 0;
+    if (limit <= 0 || hop <= 0) return;
     const radiusSq = attack.radius * attack.radius;
-    const hopSq = tuning.chainMaxDistance * tuning.chainMaxDistance; // 单跳上限 200px
-    const firstSq = (attack.radius + tuning.chainMaxDistance) * (attack.radius + tuning.chainMaxDistance);
+    const hopSq = hop * hop;
+    const firstSq = (attack.radius + hop) * (attack.radius + hop);
 
     chainTargets.length = 0;
     let srcX = player.state.x;
@@ -257,7 +258,7 @@ function createCombat(options) {
 
       srcX = best.state.x;
       srcY = best.state.y;
-      reachSq = hopSq; // 后续每跳上限改为 200px
+      reachSq = hopSq; // 后续每跳上限改为 chainHopRange
     }
   }
 
