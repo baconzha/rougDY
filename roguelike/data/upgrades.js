@@ -1,4 +1,4 @@
-// data/upgrades.js —— [冻结 FROZEN v0.4]（12-19 冻结 / 12-20 措辞修订 / 12-21 叠层字段）—— 策划（GD）唯一可写，程序只读消费
+// data/upgrades.js —— [冻结 FROZEN v0.5]（12-19 冻结 / 12-20 措辞 / 12-21 叠层字段 / 12-22 进化卡注释）—— 策划（GD）唯一可写，程序只读消费
 // 冻结：数值与字段结构锁定。改数值 → 记入 docs/GD-04-卡池权重与保底规则.md「变更记录」并升 v0.x；
 //   改字段 → 走分工案 3.3 变更单（D6 结构 freeze 后需 P1 评估影响面）。
 // 来源：A-开发计划-选型版.md 3.3 三选一 / 3.4 武器与进化 / 4.3 武器升级 / 4.4 升级池 / 4.7 经验与等级
@@ -9,6 +9,8 @@
 // v0.4 变更（2026-12-21，用户拍板）：explosive / frost 新增 `stackChancePerLayer: 0.05`，
 //   明确「层数只加概率、每层 +5%」：爆炸弹 15/20/25%、冻结弹 10/15/20%。基础值未变。
 //   口径说明见 docs/GD-04-卡池权重与保底规则.md 第 6.2 / 6.5 节。
+// v0.5 变更（2026-12-22）：仅补 `evolutionCard` 的注释口径（首次 100%、跳过之后每次 50%、不占稀有度/不计 pity），
+//   字段与数值均未动。口径见 GD-04 第 2 节与 6.3 节。
 // 契约：分工案 3.3 —— 顶层是数组，字段名 freeze 后不改语义，只允许新增字段。
 //   id / name / desc / rarity / weight / maxStack / apply / requireWeapon / isCore 为 3.3 已冻结字段。
 //   本批新增只读常量挂在 module.exports.LEVEL_UP_RULES 上（数组本体仍是 module.exports），
@@ -203,7 +205,7 @@ module.exports = [
     weight: 100,
     maxStack: 1, // [文档] 4.4
     apply: {}, // [文档] 核心卡不给数值，只解锁进化；进化数值见 weapons.js evolution.attack
-    requireWeapon: 'pulse', // [待确认] 口径：核心只在持有对应武器且该武器未进化时入池
+    requireWeapon: 'pulse', // [待确认] 口径：核心只在持有对应武器且该武器未进化时入池（不要求 Lv5）
     isCore: true // [文档] 4.4
   },
   {
@@ -236,15 +238,17 @@ module.exports.LEVEL_UP_RULES = {
   // [文档] 3.3 / 4.4 稀有度权重 普通 70% / 稀有 25% / 史诗 5%
   rarityWeights: { common: 70, rare: 25, epic: 5 },
 
-  // [文档] 3.3 连续 5 次没有稀有及以上，下一次必出稀有
-  // v0.2 已定：计数单位 = 三选一次数（不是单张卡）
+  // [文档] 3.3 连续 5 次没有稀有及以上，下一次必出稀有；v0.2 已定：计数单位 = 三选一次数（不是单张卡）
   pity: { missThreshold: 5, minRarity: 'rare', unit: 'draw' },
 
   // [文档] 3.3 每次三选一开 3 张，同次不重复，至少 1 张与当前武器相关
-  // 「武器相关」= weapon_* 武器升级卡 / 对应核心卡 / 进化卡（v0.2 起武器升级卡已入表）
+  // 「武器相关」= weapon_* 武器升级卡 / 对应核心卡 / 进化卡
   draw: { cardCount: 3, noDuplicateInDraw: true, minWeaponRelated: 1 },
 
   // [文档] 3.4 武器 Lv5 + 持有核心 → 下一次升级必出进化（占 1 卡）；跳过则下次 50% 权重出现
+  // v0.5 口径：首次 100% 出（占 3 张里 1 张）；跳过 = 没选它（无显式跳过按钮）；
+  //   之后每次 50%（读 skipRetryWeightPct）独立判定、不递增、无二次保底，直到选中或本局结束。
+  //   进化卡不参与 70/25/5、不占稀有度名额、不重置也不计入 pity；它本身满足「武器相关」。
   evolutionCard: { requiredWeaponLevel: 5, skipRetryWeightPct: 50 },
 
   // v0.3 已定（用户拍板，替代 v0.2 的单段 Σ 写法）：攻速「段内加算、跨来源乘算」
