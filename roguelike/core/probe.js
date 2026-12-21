@@ -31,6 +31,8 @@ const state = {
     aliveEnemies: 0,
     kills: 0,
     bullets: 0,
+    foeBullets: 0,
+    aoes: 0,
     bulletsFired: 0,
     damageDealt: 0,
     damageRaw: 0,
@@ -157,6 +159,7 @@ const state = {
     pct: 0,
     phase: 0,
     frozen: false,
+    charge: 'idle', // idle | telegraph | dash（UI 预警用）
     warning: false,
     x: 0,
     y: 0

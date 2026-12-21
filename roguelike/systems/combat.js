@@ -15,6 +15,7 @@ function createCombat(options) {
   const player = options.player;
   const stats = options.stats || { values: {} };
   const onKill = options.onKill;
+  const onEnemyKilled = options.onEnemyKilled;
   const rng = options.rng || Math.random;
   const character = tables.character(options.characterId || 'aira');
   const weapons = options.weapons || createWeapons({
@@ -32,6 +33,10 @@ function createCombat(options) {
   });
   const numberPool = createPool('damageNumbers', tuning.pool.damageNumbers, function () {
     return { x: 0, y: 0, value: 0, crit: false, life: 0 };
+  });
+  // 敌方弹幕（Boss 径向弹）：独立池，与玩家子弹分开回收
+  const foeBulletPool = createPool('foeBullets', tuning.pool.foeBullets, function () {
+    return { x: 0, y: 0, dirX: 0, dirY: 0, speed: 0, radius: 0, damage: 0, life: 0 };
   });
 
   const grid = createGrid({
@@ -51,6 +56,8 @@ function createCombat(options) {
   const state = {
     enemies: [],
     bullets: [],
+    foeBullets: [],
+    aoes: [], // { x, y, radius, timer, damage }
     damageNumbers: [],
     tick: 0,
     kills: 0,
@@ -71,6 +78,7 @@ function createCombat(options) {
     pools: {
       enemies: enemyPool.stats,
       bullets: bulletPool.stats,
+      foeBullets: foeBulletPool.stats,
       damageNumbers: numberPool.stats
     },
     grid: grid.stats
@@ -255,9 +263,11 @@ function createCombat(options) {
 
   function damageEnemy(enemy, amount) {
     const before = enemy.state.hp;
+    const wasDead = enemy.state.dead;
     enemy.takeDamage(amount);
     state.damageRaw += amount;
     state.damageDealt += before - enemy.state.hp; // 只统计有效伤害
+    if (!wasDead && enemy.state.dead && onEnemyKilled) onEnemyKilled(enemy);
   }
 
   function explode(enemy, hitDamage) {
@@ -364,6 +374,105 @@ function createCombat(options) {
     }
   }
 
+  // ---- Boss 技能落地：径向弹幕 / 召唤 / 地面 AOE ----
+  function spawnFoeBullet(x, y, angle) {
+    const cfg = tuning.boss.bullet;
+    const bullet = foeBulletPool.acquire();
+    if (!bullet) return null; // 池满丢弃，不阻塞 Boss 其他技能
+    bullet.x = x;
+    bullet.y = y;
+    bullet.dirX = Math.cos(angle);
+    bullet.dirY = Math.sin(angle);
+    bullet.speed = cfg.speed;
+    bullet.radius = cfg.radius;
+    bullet.damage = cfg.damage;
+    bullet.life = cfg.life;
+    state.foeBullets.push(bullet);
+    return bullet;
+  }
+
+  function drainBossActions(enemy) {
+    const actions = enemy.state.actions;
+    if (!actions || actions.length === 0) return;
+    const bossState = enemy.state;
+    for (let i = 0; i < actions.length; i++) {
+      const action = actions[i];
+      if (action.type === 'radial') {
+        const baseAngle = Math.atan2(bossState.facingY, bossState.facingX);
+        const start = bossState.radius + tuning.boss.bullet.radius;
+        for (let k = 0; k < action.count; k++) {
+          const angle = baseAngle + (Math.PI * 2 * k) / action.count;
+          spawnFoeBullet(
+            bossState.x + Math.cos(angle) * start,
+            bossState.y + Math.sin(angle) * start,
+            angle
+          );
+        }
+      } else if (action.type === 'summon') {
+        const ring = bossState.radius + 70;
+        for (let k = 0; k < action.count; k++) {
+          const angle = (Math.PI * 2 * k) / action.count;
+          spawnEnemy(bossState.x + Math.cos(angle) * ring, bossState.y + Math.sin(angle) * ring, action.enemy);
+        }
+      } else if (action.type === 'aoe') {
+        // 地面 AOE：锁定施放瞬间的玩家位置，预警结束后结算
+        state.aoes.push({
+          x: player.state.x,
+          y: player.state.y,
+          radius: tuning.boss.aoe.radius,
+          timer: action.telegraph,
+          maxTimer: action.telegraph,
+          damage: tuning.boss.aoe.damage
+        });
+      }
+    }
+    actions.length = 0;
+  }
+
+  function updateFoeBullets(dt) {
+    const list = state.foeBullets;
+    const playerState = player.state;
+    const pad = tuning.boss.bullet.padding;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const bullet = list[i];
+      bullet.x += bullet.dirX * bullet.speed * dt;
+      bullet.y += bullet.dirY * bullet.speed * dt;
+      bullet.life -= dt;
+      const dx = bullet.x - playerState.x;
+      const dy = bullet.y - playerState.y;
+      const hitR = bullet.radius + playerState.radius;
+      let done = bullet.life <= 0;
+      if (!done && dx * dx + dy * dy <= hitR * hitR) {
+        player.takeDamage(bullet.damage); // 无敌帧内自动忽略
+        done = true;
+      }
+      if (!done && (bullet.x < -pad || bullet.x > worldWidth + pad ||
+        bullet.y < -pad || bullet.y > worldHeight + pad)) {
+        done = true;
+      }
+      if (done) {
+        foeBulletPool.release(bullet);
+        list.splice(i, 1);
+      }
+    }
+  }
+
+  function updateAoes(dt) {
+    const list = state.aoes;
+    const playerState = player.state;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const aoe = list[i];
+      aoe.timer -= dt;
+      if (aoe.timer > 0) continue;
+      const dx = playerState.x - aoe.x;
+      const dy = playerState.y - aoe.y;
+      if (dx * dx + dy * dy <= aoe.radius * aoe.radius) {
+        player.takeDamage(aoe.damage);
+      }
+      list.splice(i, 1);
+    }
+  }
+
   function updateEnemies(dt) {
     const list = state.enemies;
     const playerState = player.state;
@@ -372,6 +481,7 @@ function createCombat(options) {
       const enemy = list[i];
       if (enemy.state.dead) continue; // 死亡当帧不再移动/造成接触伤害
       enemy.update(dt, playerState.x, playerState.y, playerState.radius);
+      if (enemy.state.isBoss) drainBossActions(enemy);
     }
 
     // 移动后重建网格，子弹与接触判定都用最新位置
@@ -391,6 +501,17 @@ function createCombat(options) {
       if (enemy.state.dead) continue;
       // 无敌帧内 takeDamage 返回 false，不会连续掉血
       player.takeDamage(enemy.state.contactDamage);
+    }
+
+    // 冲锋撞击：高速位移用圆心距单独判一次，避免快速穿过接触判定
+    for (let i = 0; i < list.length; i++) {
+      const enemy = list[i];
+      if (!enemy.state.isBoss || !enemy.state.charge) continue;
+      if (enemy.state.charge.stage !== 'dash') continue;
+      const dx = enemy.state.x - playerState.x;
+      const dy = enemy.state.y - playerState.y;
+      const hitR = enemy.state.radius + playerState.radius;
+      if (dx * dx + dy * dy <= hitR * hitR) player.takeDamage(enemy.state.contactDamage);
     }
   }
 
@@ -468,6 +589,8 @@ function createCombat(options) {
     state.tick += 1;
     elapsed += dt;
     updateEnemies(dt);
+    updateFoeBullets(dt);
+    updateAoes(dt);
     updateWeapon(dt);
     updateBullets(dt);
     updateDamageNumbers(dt);

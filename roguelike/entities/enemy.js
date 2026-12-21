@@ -32,7 +32,10 @@ function createEnemy() {
     phase: 0,
     phaseFreeze: 0,
     phaseFreezeDuration: 0,
-    phases: null
+    phases: null,
+    attackTimers: {},
+    charge: null, // { stage: 'telegraph'|'dash', timer, dirX, dirY }
+    actions: [] // 本 tick 待 combat 处理的 Boss 技能（radial/summon/aoe）
   };
 
   function reset(x, y, type) {
@@ -61,8 +64,90 @@ function createEnemy() {
     state.phaseFreeze = 0;
     state.phaseFreezeDuration = def.phaseSwitchFreeze || 0;
     state.phases = def.phases || null;
+    state.attackTimers = {};
+    state.charge = null;
+    state.actions.length = 0;
     if (state.isBoss && state.phases && state.phases.length > 0) {
       state.speed = state.phases[0].speed;
+      ensureTimers(state.phases[0]);
+    }
+  }
+
+  // Boss 技能计时器：每个阶段按 data 的 interval 独立倒计时
+  const ATTACK_KEYS = ['radial', 'charge', 'summon', 'aoe'];
+  function ensureTimers(phase) {
+    for (let i = 0; i < ATTACK_KEYS.length; i++) {
+      const key = ATTACK_KEYS[i];
+      if (phase[key] && state.attackTimers[key] === undefined) {
+        state.attackTimers[key] = phase[key].interval;
+      }
+    }
+  }
+
+  function moveToward(dt, targetX, targetY, targetRadius, dirX, dirY) {
+    const stopDistance = state.radius + (targetRadius || 0);
+    const dx = targetX - state.x;
+    const dy = targetY - state.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    const speed = state.speed * state.slowFactor;
+    const step = Math.min(speed * dt, Math.max(0, distance - stopDistance));
+    state.x += dirX * step;
+    state.y += dirY * step;
+  }
+
+  // Boss 行为：追击 + 按阶段释放径向弹幕/冲锋/召唤/地面 AOE
+  // 本模块只负责动作与意图，子弹/小怪/AOE 实体由 combat 生成（实体不持有池）
+  function bossBehavior(dt, targetX, targetY, targetRadius) {
+    if (state.charge) {
+      state.charge.timer -= dt;
+      if (state.charge.stage === 'telegraph') {
+        if (state.charge.timer <= 0) {
+          state.charge.stage = 'dash';
+          state.charge.timer = tuning.boss.chargeDuration;
+        }
+        return; // 预警期间站桩，给玩家躲避窗口
+      }
+      const step = tuning.boss.chargeSpeed * dt;
+      state.x += state.charge.dirX * step;
+      state.y += state.charge.dirY * step;
+      if (state.charge.timer <= 0) state.charge = null;
+      return;
+    }
+
+    const dx = targetX - state.x;
+    const dy = targetY - state.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (distance > tuning.epsilon) {
+      state.facingX = dx / distance;
+      state.facingY = dy / distance;
+    }
+    moveToward(dt, targetX, targetY, targetRadius, state.facingX, state.facingY);
+
+    const phase = state.phases[state.phase];
+    if (!phase) return;
+    ensureTimers(phase);
+    for (let i = 0; i < ATTACK_KEYS.length; i++) {
+      const key = ATTACK_KEYS[i];
+      const cfg = phase[key];
+      if (!cfg) continue;
+      state.attackTimers[key] -= dt;
+      if (state.attackTimers[key] > 0) continue;
+      state.attackTimers[key] = cfg.interval;
+      if (key === 'radial') {
+        state.actions.push({ type: 'radial', count: cfg.count });
+      } else if (key === 'charge') {
+        state.charge = {
+          stage: 'telegraph',
+          timer: cfg.telegraph,
+          dirX: state.facingX,
+          dirY: state.facingY
+        };
+        state.actions.push({ type: 'charge' });
+      } else if (key === 'summon') {
+        state.actions.push({ type: 'summon', count: cfg.count, enemy: cfg.enemy });
+      } else if (key === 'aoe') {
+        state.actions.push({ type: 'aoe', telegraph: cfg.telegraph });
+      }
     }
   }
 
@@ -86,13 +171,12 @@ function createEnemy() {
       state.facingY = dy / distance;
     }
 
-    const stopDistance = state.radius + (targetRadius || 0);
-    if (distance > stopDistance) {
-      const speed = state.speed * state.slowFactor;
-      const step = Math.min(speed * dt, distance - stopDistance);
-      state.x += state.facingX * step;
-      state.y += state.facingY * step;
+    if (state.isBoss && state.phases) {
+      bossBehavior(dt, targetX, targetY, targetRadius);
+      return;
     }
+
+    moveToward(dt, targetX, targetY, targetRadius, state.facingX, state.facingY);
   }
 
   // 冻结弹：减速取更强的一次，持续取更长
@@ -119,6 +203,9 @@ function createEnemy() {
             state.phase = i;
             state.speed = phase.speed;
             state.phaseFreeze = state.phaseFreezeDuration;
+            state.attackTimers = {}; // 新阶段技能重新计时
+            state.charge = null;
+            ensureTimers(phase);
           }
           break;
         }

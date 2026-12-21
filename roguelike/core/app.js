@@ -59,6 +59,10 @@ function createApp() {
     weapons: weapons,
     onKill: function (x, y, exp) {
       upgrade.dropExp(x, y, exp);
+    },
+    // 精英死亡掉宝箱由波次层处理（走同一个 openChest）
+    onEnemyKilled: function (enemy) {
+      if (spawner) spawner.notifyKill(enemy);
     }
   });
   const spawner = createSpawner({
@@ -196,6 +200,7 @@ function createApp() {
       RG.boss.pct = boss.state.maxHp > 0 ? boss.state.hp / boss.state.maxHp : 0;
       RG.boss.phase = boss.state.phase + 1;
       RG.boss.frozen = boss.state.phaseFreeze > 0;
+      RG.boss.charge = boss.state.charge ? boss.state.charge.stage : 'idle';
       RG.boss.x = boss.state.x;
       RG.boss.y = boss.state.y;
     } else {
@@ -204,6 +209,7 @@ function createApp() {
       RG.boss.pct = 0;
       RG.boss.phase = 0;
       RG.boss.frozen = false;
+      RG.boss.charge = 'idle';
       RG.boss.x = 0;
       RG.boss.y = 0;
     }
@@ -218,6 +224,8 @@ function createApp() {
     RG.combat.spawned = combat.state.spawned;
     RG.combat.kills = combat.state.kills;
     RG.combat.bullets = combat.state.bullets.length;
+    RG.combat.foeBullets = combat.state.foeBullets.length;
+    RG.combat.aoes = combat.state.aoes.length;
     RG.combat.bulletsFired = combat.state.bulletsFired;
     RG.combat.damageDealt = combat.state.damageDealt;
     RG.combat.damageRaw = combat.state.damageRaw;

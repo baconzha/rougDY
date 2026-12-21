@@ -9,7 +9,8 @@ module.exports = {
     enemies: 256,
     bullets: 512,
     gems: 256,
-    damageNumbers: 40
+    damageNumbers: 40,
+    foeBullets: 160
   },
   // CD-05 空间网格：选型版 13 节 80px
   grid: {
@@ -41,6 +42,22 @@ module.exports = {
     radius: 5, // px
     muzzleOffset: 6, // px，枪口相对玩家半径的外推距离
     multishotSpread: 0.12 // rad，弹道分裂每发间隔角度
+  },
+  // Boss 攻击占位常量：data/enemies.js 只给间隔/弹数/预警；弹速、弹伤、冲锋速度、AOE 半径与伤害待主策确认
+  boss: {
+    bullet: {
+      speed: 200, // px/s
+      radius: 10, // px
+      damage: 12, // 点
+      life: 5, // s
+      padding: 100 // px，飞出屏幕外多远回收
+    },
+    chargeSpeed: 220, // px/s，阶段移速 70/90 的冲刺倍率近似
+    chargeDuration: 0.45, // s，冲锋位移时长
+    aoe: {
+      radius: 120, // px
+      damage: 20 // 点，与接触伤害同档
+    }
   },
   combat: {
     contactPadding: 1, // px，接触判定容差
