@@ -1099,6 +1099,7 @@ fx_crit_00                icon_weapon_pulse          bg_ruins
 | 推送（AD-UI） | 成功，`origin/feat/art-ui-kit`；**未合并 main**（main 停在 `374b303`） |
 | 分支（AD-08） | `feat/art-ad08-screens`（自 `b56ab27` 拉出） |
 | 提交（AD-08） | `0960360 feat(art): 新增 AD-08 六屏线框与视觉稿（主界面/选人/结算/复活/天赋/暂停）`；`2959dd5 docs(art): 新增第 21 节 AD-08 六屏规范与交付记录` |
+| 提交（AD-08 修订） | `c1d2be1 fix(art): 主界面五入口改版、武器改 32px 图标，并同步 GD-06 广告兜底`；`12da8b1 docs(art): 第 21 节按主策确认与 GD-03/GD-06 更新` |
 | 推送（AD-08） | 成功，`origin/feat/art-ad08-screens`；**未合并 main** |
 | `assets/manifest.json` | 4 个图集（角色 16 + 敌人 12 + UI 运行时 25 + 数字源 20，共 73 帧）+ 1 个背景 + `screens`（AD-08 六屏，`runtime:false`）+ `screenSheets`（总览 / 规范表） |
 
