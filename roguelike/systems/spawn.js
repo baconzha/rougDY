@@ -43,6 +43,7 @@ function createSpawner(options) {
     elites: 0,
     eventIndex: 0,
     chestOpened: false,
+    eliteChests: 0, // 精英死亡掉的宝箱数
     lastChest: null, // { type: 'core', weapon } | { type: 'coins', amount }
     bossWarning: false,
     bossSpawned: false
@@ -127,6 +128,14 @@ function createSpawner(options) {
     return state.lastChest;
   }
 
+  // 精英死亡掉宝箱：与 1:00 固定宝箱走同一条 openChest
+  function notifyKill(enemy) {
+    const def = tables.enemy(enemy.state.type);
+    if (!def || !def.dropChest) return null;
+    state.eliteChests += 1;
+    return openChest();
+  }
+
   function fireEvent(event) {
     if (event.type === 'spawn_elite') {
       for (let i = 0; i < event.count; i++) {
@@ -189,7 +198,8 @@ function createSpawner(options) {
   return {
     state: state,
     update: update,
-    openChest: openChest
+    openChest: openChest,
+    notifyKill: notifyKill
   };
 }
 
