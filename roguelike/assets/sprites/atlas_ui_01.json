@@ -378,7 +378,7 @@
     {
       "filename": "ui_icon_hp",
       "frame": {
-        "x": 642,
+        "x": 702,
         "y": 914,
         "w": 48,
         "h": 48
@@ -403,7 +403,7 @@
     {
       "filename": "ui_icon_xp",
       "frame": {
-        "x": 694,
+        "x": 754,
         "y": 914,
         "w": 48,
         "h": 48
@@ -428,7 +428,7 @@
     {
       "filename": "ui_icon_coin",
       "frame": {
-        "x": 746,
+        "x": 806,
         "y": 914,
         "w": 48,
         "h": 48
@@ -453,7 +453,7 @@
     {
       "filename": "ui_icon_pause",
       "frame": {
-        "x": 798,
+        "x": 858,
         "y": 914,
         "w": 48,
         "h": 48
@@ -478,7 +478,7 @@
     {
       "filename": "ui_icon_weapon",
       "frame": {
-        "x": 850,
+        "x": 910,
         "y": 914,
         "w": 48,
         "h": 48
@@ -576,499 +576,24 @@
       }
     },
     {
-      "filename": "dmg_num_00",
+      "filename": "ui_card_max",
       "frame": {
-        "x": 902,
+        "x": 642,
         "y": 914,
-        "w": 32,
-        "h": 40
+        "w": 56,
+        "h": 56
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 32,
-        "h": 40
+        "w": 56,
+        "h": 56
       },
       "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_00",
-      "frame": {
-        "x": 938,
-        "y": 914,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_01",
-      "frame": {
-        "x": 974,
-        "y": 914,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_01",
-      "frame": {
-        "x": 2,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_02",
-      "frame": {
-        "x": 38,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_02",
-      "frame": {
-        "x": 74,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_03",
-      "frame": {
-        "x": 110,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_03",
-      "frame": {
-        "x": 146,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_04",
-      "frame": {
-        "x": 182,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_04",
-      "frame": {
-        "x": 218,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_05",
-      "frame": {
-        "x": 254,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_05",
-      "frame": {
-        "x": 290,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_06",
-      "frame": {
-        "x": 326,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_06",
-      "frame": {
-        "x": 362,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_07",
-      "frame": {
-        "x": 398,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_07",
-      "frame": {
-        "x": 434,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_08",
-      "frame": {
-        "x": 470,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_08",
-      "frame": {
-        "x": 506,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_num_09",
-      "frame": {
-        "x": 542,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      }
-    },
-    {
-      "filename": "dmg_crit_09",
-      "frame": {
-        "x": 578,
-        "y": 990,
-        "w": 32,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 40
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 40
+        "w": 56,
+        "h": 56
       },
       "pivot": {
         "x": 0,
@@ -1108,10 +633,11 @@
     "format": "RGBA8888",
     "size": {
       "w": 1024,
-      "h": 1032
+      "h": 988
     },
     "scale": "1",
     "pivot": "top_left",
-    "note": "AD-UI 套件：9-slice 源图 96/80/72 含 2px 透明边；全尺寸件按元素实际尺寸出图；图集帧间隔 4px。锚点统一左上。"
+    "runtime": true,
+    "note": "AD-UI 运行时图集：9-slice 源图 96/80/72 含 2px 透明边；全尺寸件按元素实际尺寸出图；卡框含 6px 出血；帧间隔 4px；锚点左上（category=ui）。"
   }
 }

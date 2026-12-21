@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-21",
   "task": "AD-02 / AD-03 / AD-10 / AD-04 / AD-UI",
   "owner": "A1 角色场景",
-  "coordinate": "逻辑像素 720×1280；角色/敌人锚点底部中心，UI 锚点左上；精灵 2px 透明边，UI 仅 9-slice 源图留 2px 透明边",
+  "coordinate": "逻辑像素 720×1280；角色/敌人锚点底部中心，UI 锚点左上（按 category 分表：character/enemy 用 bottom_center，ui 用 top_left）；精灵 2px 透明边，UI 仅 9-slice 源图留 2px 透明边",
   "atlases": [
     {
       "name": "atlas_char_01",
@@ -35,18 +35,32 @@
       "json": "sprites/atlas_ui_01.json",
       "size": [
         1024,
-        1032
+        988
       ],
       "category": "ui",
       "anchor": "top_left",
       "margin": 2,
+      "runtime": true,
       "nineSlice": {
         "ui_panel_9s": 24,
         "ui_card_9s": 16,
         "ui_btn_9s": 20,
         "ui_tip_9s": 24
       },
-      "note": "9-slice 源图 96/80/72 含 2px 透明边；按钮/卡框/图标/数字按元素实际尺寸出图，无透明边；帧间隔 4px"
+      "note": "运行时 UI 图集 25 帧：9-slice 源图含 2px 透明边；全尺寸件按元素实际尺寸；卡框含 6px 出血（drawOffset -6,-6）；帧间隔 4px；锚点左上"
+    },
+    {
+      "name": "atlas_ui_digits_01",
+      "image": "sprites/atlas_ui_digits_01.png",
+      "json": "sprites/atlas_ui_digits_01.json",
+      "size": [
+        768,
+        44
+      ],
+      "category": "ui_source",
+      "anchor": "top_left",
+      "runtime": false,
+      "note": "伤害数字源文件 20 帧：主策确认运行时改用系统字体渲染，本图集不进包，仅保留源文件以便回滚/宣传"
     }
   ],
   "frames": {
@@ -761,7 +775,7 @@
     "ui_icon_hp": {
       "atlas": "atlas_ui_01",
       "frame": [
-        642,
+        702,
         914,
         48,
         48
@@ -775,7 +789,7 @@
     "ui_icon_xp": {
       "atlas": "atlas_ui_01",
       "frame": [
-        694,
+        754,
         914,
         48,
         48
@@ -789,7 +803,7 @@
     "ui_icon_coin": {
       "atlas": "atlas_ui_01",
       "frame": [
-        746,
+        806,
         914,
         48,
         48
@@ -803,7 +817,7 @@
     "ui_icon_pause": {
       "atlas": "atlas_ui_01",
       "frame": [
-        798,
+        858,
         914,
         48,
         48
@@ -817,7 +831,7 @@
     "ui_icon_weapon": {
       "atlas": "atlas_ui_01",
       "frame": [
-        850,
+        910,
         914,
         48,
         48
@@ -900,325 +914,29 @@
         -6
       ]
     },
-    "dmg_num_00": {
+    "ui_card_max": {
       "atlas": "atlas_ui_01",
       "frame": [
-        902,
+        642,
         914,
-        32,
-        40
+        56,
+        56
       ],
       "size": [
-        32,
-        40
+        56,
+        56
       ],
       "anchor": "top_left",
-      "glyph": "0",
-      "crit": false
-    },
-    "dmg_crit_00": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        938,
-        914,
-        32,
-        40
+      "role": "badge",
+      "attach": "card_top_right",
+      "offset": [
+        140,
+        0
       ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "0",
-      "crit": true
-    },
-    "dmg_num_01": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        974,
-        914,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "1",
-      "crit": false
-    },
-    "dmg_crit_01": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        2,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "1",
-      "crit": true
-    },
-    "dmg_num_02": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        38,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "2",
-      "crit": false
-    },
-    "dmg_crit_02": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        74,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "2",
-      "crit": true
-    },
-    "dmg_num_03": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        110,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "3",
-      "crit": false
-    },
-    "dmg_crit_03": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        146,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "3",
-      "crit": true
-    },
-    "dmg_num_04": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        182,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "4",
-      "crit": false
-    },
-    "dmg_crit_04": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        218,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "4",
-      "crit": true
-    },
-    "dmg_num_05": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        254,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "5",
-      "crit": false
-    },
-    "dmg_crit_05": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        290,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "5",
-      "crit": true
-    },
-    "dmg_num_06": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        326,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "6",
-      "crit": false
-    },
-    "dmg_crit_06": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        362,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "6",
-      "crit": true
-    },
-    "dmg_num_07": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        398,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "7",
-      "crit": false
-    },
-    "dmg_crit_07": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        434,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "7",
-      "crit": true
-    },
-    "dmg_num_08": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        470,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "8",
-      "crit": false
-    },
-    "dmg_crit_08": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        506,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "8",
-      "crit": true
-    },
-    "dmg_num_09": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        542,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "9",
-      "crit": false
-    },
-    "dmg_crit_09": {
-      "atlas": "atlas_ui_01",
-      "frame": [
-        578,
-        990,
-        32,
-        40
-      ],
-      "size": [
-        32,
-        40
-      ],
-      "anchor": "top_left",
-      "glyph": "9",
-      "crit": true
+      "card": [
+        196,
+        300
+      ]
     },
     "ui_tip_9s": {
       "atlas": "atlas_ui_01",
@@ -1239,6 +957,346 @@
         "top": 24,
         "bottom": 24
       }
+    },
+    "dmg_num_00": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        2,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "0",
+      "crit": false
+    },
+    "dmg_crit_00": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        38,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "0",
+      "crit": true
+    },
+    "dmg_num_01": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        74,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "1",
+      "crit": false
+    },
+    "dmg_crit_01": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        110,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "1",
+      "crit": true
+    },
+    "dmg_num_02": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        146,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "2",
+      "crit": false
+    },
+    "dmg_crit_02": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        182,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "2",
+      "crit": true
+    },
+    "dmg_num_03": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        218,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "3",
+      "crit": false
+    },
+    "dmg_crit_03": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        254,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "3",
+      "crit": true
+    },
+    "dmg_num_04": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        290,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "4",
+      "crit": false
+    },
+    "dmg_crit_04": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        326,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "4",
+      "crit": true
+    },
+    "dmg_num_05": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        362,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "5",
+      "crit": false
+    },
+    "dmg_crit_05": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        398,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "5",
+      "crit": true
+    },
+    "dmg_num_06": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        434,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "6",
+      "crit": false
+    },
+    "dmg_crit_06": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        470,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "6",
+      "crit": true
+    },
+    "dmg_num_07": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        506,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "7",
+      "crit": false
+    },
+    "dmg_crit_07": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        542,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "7",
+      "crit": true
+    },
+    "dmg_num_08": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        578,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "8",
+      "crit": false
+    },
+    "dmg_crit_08": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        614,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "8",
+      "crit": true
+    },
+    "dmg_num_09": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        650,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "9",
+      "crit": false
+    },
+    "dmg_crit_09": {
+      "atlas": "atlas_ui_digits_01",
+      "frame": [
+        686,
+        2,
+        32,
+        40
+      ],
+      "size": [
+        32,
+        40
+      ],
+      "anchor": "top_left",
+      "runtime": false,
+      "glyph": "9",
+      "crit": true
     }
   },
   "backgrounds": [
