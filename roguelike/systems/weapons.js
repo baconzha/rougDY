@@ -3,6 +3,7 @@
 // 武器系统：持有三把武器的等级、当前武器与派生的 Lv1–5 攻击参数
 // 数值全部读 data/weapons.js；通用加成（伤害/暴击/攻速）来自 systems/stats.js
 // 核心卡进化：攻击形态整体替换为 evolution.attack，进化后不再吃武器等级/武器升级卡
+// 进化状态按武器 id 记录（evolved[pulse] = true），切武器后各自独立
 
 const tables = require('../core/tables');
 
@@ -10,13 +11,13 @@ function createWeapons(options) {
   const stats = options.stats;
   const character = tables.character(options.characterId || 'aira');
   const defs = tables.weaponList;
+  const evolveRules = tables.rules.evolutionCard;
 
   const state = {
     currentId: character.initialWeapon,
     levels: {},
     speedCapped: false,
-    evolved: false,
-    evolvedWeapon: null
+    evolved: {} // 按武器 id 记录：evolution 一局一次，且只影响该武器
   };
   let warnedSpeedCap = false;
   for (let i = 0; i < defs.length; i++) state.levels[defs[i].id] = 1;
@@ -61,13 +62,17 @@ function createWeapons(options) {
     return true;
   }
 
-  // 核心卡：只允许当前武器对应的进化，且一局一次
+  function isEvolved(id) {
+    return state.evolved[id || state.currentId] === true;
+  }
+
+  // 核心卡：当前武器对应进化 + 武器等级达 Lv5（LEVEL_UP_RULES.evolutionCard）+ 一局一次
   function evolve(coreId) {
     const def = tables.weapon(state.currentId);
     if (!def || !def.evolution || def.evolution.coreId !== coreId) return false;
-    if (state.evolved) return false;
-    state.evolved = true;
-    state.evolvedWeapon = state.currentId;
+    if (isEvolved()) return false;
+    if (levelOf(state.currentId) < evolveRules.requiredWeaponLevel) return false;
+    state.evolved[state.currentId] = true;
     return true;
   }
 
@@ -75,7 +80,7 @@ function createWeapons(options) {
   function getAttack() {
     const def = tables.weapon(state.currentId);
     const level = levelOf(state.currentId);
-    const evolved = state.evolved && state.evolvedWeapon === state.currentId && !!def.evolution;
+    const evolved = isEvolved() && !!def.evolution;
     const base = evolved ? def.evolution.attack : def.attack;
     const gain = def.levelGain;
     const grow = evolved ? 0 : level - 1;
@@ -134,7 +139,8 @@ function createWeapons(options) {
     levelOf: levelOf,
     levelUp: levelUp,
     setWeapon: setWeapon,
-    evolve: evolve
+    evolve: evolve,
+    isEvolved: isEvolved
   };
 }
 
