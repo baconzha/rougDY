@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-22",
   "task": "AD-02 / AD-03 / AD-10 / AD-04 / AD-UI / AD-08",
   "owner": "A1 角色场景",
   "coordinate": "逻辑像素 720×1280；角色/敌人锚点底部中心，UI 锚点左上（按 category 分表：character/enemy 用 bottom_center，ui 用 top_left）；精灵 2px 透明边，UI 仅 9-slice 源图留 2px 透明边",
@@ -1329,9 +1329,17 @@
       "adSlots": [],
       "states": [
         "default",
-        "friend_challenge"
+        "friend_challenge",
+        "chest_p1_locked"
       ],
-      "runtime": false
+      "runtime": false,
+      "entries": [
+        "start",
+        "character",
+        "talent",
+        "daily_chest(p1_locked)",
+        "settings"
+      ]
     },
     {
       "name": "char_select",
@@ -1350,7 +1358,9 @@
         "locked",
         "weapon_3choice"
       ],
-      "runtime": false
+      "runtime": false,
+      "weaponIconSize": 32,
+      "weaponHitArea": 88
     },
     {
       "name": "result",
@@ -1364,7 +1374,7 @@
       "elements": 8,
       "buttons": 2,
       "adSlots": [
-        "double_reward"
+        "double (ad_double)"
       ],
       "states": [
         "win",
@@ -1386,7 +1396,7 @@
       "elements": 8,
       "buttons": 3,
       "adSlots": [
-        "revive_ad"
+        "revive (ad_revive)"
       ],
       "states": [
         "ready",
