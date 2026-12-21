@@ -39,6 +39,7 @@ function createUpgrade(options) {
     levels: {},
     maxed: [],
     cores: [],
+    evolutionShown: {}, // 按武器 id 记录：必出进化卡是否已出过一次（跳过后转 50% 权重）
     gems: [],
     gemsCollected: 0,
     gemsMerged: 0,
@@ -58,10 +59,17 @@ function createUpgrade(options) {
     return !card.requireWeapon || card.requireWeapon === weapons.state.currentId;
   }
 
-  // 核心卡门槛：武器到 Lv5 才入池（LEVEL_UP_RULES.evolutionCard），Lv1–Lv4 不出现
-  function isEvolutionReady(card) {
-    if (!card.isCore) return true;
-    return weapons.levelOf(weapons.state.currentId) >= rules.evolutionCard.requiredWeaponLevel;
+  // 进化卡（本实现用「核心卡」承载）：武器 Lv5 且该武器未进化时才存在，不参与普通建池
+  // 规则见 LEVEL_UP_RULES.evolutionCard；「持有对应核心」口径待主策确认（一步进化 vs 核心解锁+派生进化卡）
+  function evolutionCandidate() {
+    if (weapons.isEvolved()) return null;
+    const id = weapons.state.currentId;
+    if (weapons.levelOf(id) < rules.evolutionCard.requiredWeaponLevel) return null;
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i];
+      if (card.isCore && card.requireWeapon === id && !isMaxed(card)) return card;
+    }
+    return null;
   }
 
   // 进化后只加锁定字段的卡：pierce / multishot 这类不再影响形态的通用卡
@@ -108,21 +116,39 @@ function createUpgrade(options) {
   }
 
   function drawOffer() {
+    const evo = evolutionCandidate();
     const pool = [];
     for (let i = 0; i < cards.length; i++) {
-      if (!isMaxed(cards[i]) && isWeaponAllowed(cards[i]) &&
-        isEvolutionReady(cards[i]) && !isBlockedByEvolution(cards[i])) pool.push(cards[i]);
+      const card = cards[i];
+      if (card.isCore) continue; // 核心卡只作为进化卡由 evolutionCard 规则出现，不参与建池
+      if (!isMaxed(card) && isWeaponAllowed(card) && !isBlockedByEvolution(card)) pool.push(card);
     }
+
     const offer = [];
+    // 进化占位（3.4）：Lv5 未进化本抽必出、占 1 位；出过一次（被跳过）后每次 50% 权重再出现
+    if (evo) {
+      const shown = state.evolutionShown[weapons.state.currentId] === true;
+      const retry = shown && rng() * 100 < rules.evolutionCard.skipRetryWeightPct;
+      if (!shown || retry) {
+        offer.push(evo);
+        state.evolutionShown[weapons.state.currentId] = true;
+      }
+    }
     if (pool.length === 0) return offer;
 
+    let poolSlots = 0;
     // 保底：连续多次没见到稀有及以上，先塞一张稀有/史诗
     if (state.pityCounter >= rules.pity.missThreshold) {
-      const high = pool.filter(function (card) { return card.rarity !== 'common'; });
-      if (high.length > 0) offer.push(pickWeighted(high));
+      const high = pool.filter(function (card) {
+        return card.rarity !== 'common' && offer.indexOf(card) < 0;
+      });
+      if (high.length > 0) {
+        offer.push(pickWeighted(high));
+        poolSlots += 1;
+      }
     }
 
-    while (offer.length < rules.draw.cardCount && offer.length < pool.length) {
+    while (offer.length < rules.draw.cardCount && poolSlots < pool.length) {
       const rarity = rollRarity();
       let list = pool.filter(function (card) {
         return card.rarity === rarity && offer.indexOf(card) < 0;
@@ -133,6 +159,7 @@ function createUpgrade(options) {
       }
       if (list.length === 0) break;
       offer.push(pickWeighted(list));
+      poolSlots += 1;
     }
 
     // 至少 1 张与当前武器相关（武器升级卡 / 核心），避免三个废选项
@@ -245,8 +272,26 @@ function createUpgrade(options) {
     }
   }
 
+  // v0.4 叠层：带 stackChancePerLayer 的卡（explosive / frost）层数只加概率，
+  // 概率 = base + stackChancePerLayer × (已有层数)，其余字段只在首层生效
+  function applyStackChance(card) {
+    const apply = card.apply;
+    const stacks = state.levels[card.id] || 0;
+    const delta = {};
+    for (const key in apply) {
+      if (key === 'stackChancePerLayer') continue;
+      if (key === 'slowChance' || key === 'explosiveChance') {
+        delta[key] = stacks === 0 ? apply[key] : apply.stackChancePerLayer;
+      } else {
+        delta[key] = stacks === 0 ? apply[key] : 0;
+      }
+    }
+    stats.add(delta);
+  }
+
   function applyCard(card) {
-    stats.add(card.apply);
+    if (card.apply && typeof card.apply.stackChancePerLayer === 'number') applyStackChance(card);
+    else stats.add(card.apply);
     if (card.apply.maxHpAdd) {
       player.addMaxHp(card.apply.maxHpAdd, card.apply.healOnPick);
     }
