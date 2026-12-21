@@ -1,0 +1,274 @@
+'use strict';
+
+const tuning = require('../core/tuning');
+const tables = require('../core/tables');
+const probe = require('../core/probe');
+const createPool = require('../core/pool').createPool;
+const createWeapons = require('./weapons').createWeapons;
+
+// 经验拾取 + 升级三选一：等级曲线、卡池（稀有度/保底/满层移除）、选卡生效
+// 卡表与规则读 data/upgrades.js（含 LEVEL_UP_RULES），业务层不出现权重/阈值魔法数字
+
+function createUpgrade(options) {
+  const player = options.player;
+  const stats = options.stats;
+  const cards = options.cards || tables.cards;
+  const rules = options.rules || tables.rules;
+  const character = tables.character(options.characterId || 'aira');
+  const rng = options.rng || Math.random;
+  const weapons = options.weapons || createWeapons({
+    stats: stats,
+    characterId: options.characterId
+  });
+  const onOpen = options.onOpen;
+  const levelCurve = rules.levelCurve;
+  const gemPool = createPool('gems', tuning.pool.gems, function () {
+    return { x: 0, y: 0, value: 1 };
+  });
+
+  const state = {
+    level: 1,
+    exp: 0,
+    expToNext: levelCurve.base,
+    totalExp: 0,
+    active: false,
+    offered: [],
+    lastChoice: null,
+    draws: 0,
+    pityCounter: 0,
+    levels: {},
+    maxed: [],
+    cores: [],
+    gems: [],
+    gemsCollected: 0,
+    gemsMerged: 0,
+    firstUpgradeAt: null,
+    elapsed: 0,
+    version: 0,
+    pools: {
+      gems: gemPool.stats
+    }
+  };
+
+  function isMaxed(card) {
+    return (state.levels[card.id] || 0) >= card.maxStack;
+  }
+
+  function isWeaponAllowed(card) {
+    return !card.requireWeapon || card.requireWeapon === weapons.state.currentId;
+  }
+
+  function pickWeighted(list) {
+    let total = 0;
+    for (let i = 0; i < list.length; i++) total += list[i].weight || 1;
+    let roll = rng() * total;
+    for (let i = 0; i < list.length; i++) {
+      roll -= list[i].weight || 1;
+      if (roll <= 0) return list[i];
+    }
+    return list[list.length - 1];
+  }
+
+  function rollRarity() {
+    const weights = rules.rarityWeights;
+    const roll = rng() * 100;
+    if (roll < weights.common) return 'common';
+    if (roll < weights.common + weights.rare) return 'rare';
+    return 'epic';
+  }
+
+  function drawOffer() {
+    const pool = [];
+    for (let i = 0; i < cards.length; i++) {
+      if (!isMaxed(cards[i]) && isWeaponAllowed(cards[i])) pool.push(cards[i]);
+    }
+    const offer = [];
+    if (pool.length === 0) return offer;
+
+    // 保底：连续多次没见到稀有及以上，先塞一张稀有/史诗
+    if (state.pityCounter >= rules.pity.missThreshold) {
+      const high = pool.filter(function (card) { return card.rarity !== 'common'; });
+      if (high.length > 0) offer.push(pickWeighted(high));
+    }
+
+    while (offer.length < rules.draw.cardCount && offer.length < pool.length) {
+      const rarity = rollRarity();
+      let list = pool.filter(function (card) {
+        return card.rarity === rarity && offer.indexOf(card) < 0;
+      });
+      if (list.length === 0) {
+        // 该稀有度已抽空，退回任意未抽到的卡补齐
+        list = pool.filter(function (card) { return offer.indexOf(card) < 0; });
+      }
+      if (list.length === 0) break;
+      offer.push(pickWeighted(list));
+    }
+
+    // 至少 1 张与当前武器相关（武器升级卡 / 核心），避免三个废选项
+    let hasWeapon = false;
+    for (let i = 0; i < offer.length; i++) {
+      if (offer[i].requireWeapon === weapons.state.currentId) hasWeapon = true;
+    }
+    if (!hasWeapon) {
+      const related = pool.filter(function (card) {
+        return card.requireWeapon === weapons.state.currentId && offer.indexOf(card) < 0;
+      });
+      if (related.length > 0) {
+        if (offer.length >= rules.draw.cardCount) offer[offer.length - 1] = pickWeighted(related);
+        else offer.push(pickWeighted(related));
+      }
+    }
+
+    let gotHigh = false;
+    for (let i = 0; i < offer.length; i++) {
+      if (offer[i].rarity !== 'common') gotHigh = true;
+    }
+    state.pityCounter = gotHigh ? 0 : state.pityCounter + 1;
+    state.draws += 1;
+    return offer;
+  }
+
+  function openOffer() {
+    state.offered = drawOffer();
+    state.active = state.offered.length > 0;
+    if (!state.active) return; // 卡池全满时不再阻塞
+    if (state.firstUpgradeAt === null) state.firstUpgradeAt = state.elapsed;
+    state.version += 1;
+    probe.mark('upgrade_open', {
+      level: state.level,
+      offered: state.offered.map(function (card) { return card.id; })
+    });
+    if (onOpen) onOpen(state.offered);
+  }
+
+  function checkLevelUp() {
+    if (state.active) return;
+    while (state.exp >= state.expToNext) {
+      state.exp -= state.expToNext;
+      state.level += 1;
+      state.expToNext = levelCurve.base + levelCurve.step * (state.level - 1);
+      openOffer();
+      if (state.active) return; // 选完再继续结算剩余经验
+    }
+  }
+
+  function dropExp(x, y, value) {
+    const amount = typeof value === 'number' ? value : 1;
+    const gem = gemPool.acquire();
+    if (!gem) {
+      // 池满（同屏宝石上限）：并入最近一颗，经验不丢也不无限堆积
+      let nearest = null;
+      let nearestSq = Infinity;
+      for (let i = 0; i < state.gems.length; i++) {
+        const dx = state.gems[i].x - x;
+        const dy = state.gems[i].y - y;
+        const sq = dx * dx + dy * dy;
+        if (sq < nearestSq) {
+          nearestSq = sq;
+          nearest = state.gems[i];
+        }
+      }
+      if (nearest) {
+        nearest.value += amount;
+        state.gemsMerged += 1;
+      }
+      return;
+    }
+    gem.x = x;
+    gem.y = y;
+    gem.value = amount;
+    state.gems.push(gem);
+  }
+
+  function pickupRadius() {
+    return character.base.pickupRadius * (1 + stats.values.pickupPct);
+  }
+
+  function updateGems(dt) {
+    const playerState = player.state;
+    const radius = pickupRadius();
+    const list = state.gems;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const gem = list[i];
+      let dx = playerState.x - gem.x;
+      let dy = playerState.y - gem.y;
+      let distance = Math.sqrt(dx * dx + dy * dy) || tuning.epsilon;
+
+      if (distance <= radius) {
+        const step = Math.min(tuning.exp.attractSpeed * dt, distance);
+        gem.x += (dx / distance) * step;
+        gem.y += (dy / distance) * step;
+        dx = playerState.x - gem.x;
+        dy = playerState.y - gem.y;
+        distance = Math.sqrt(dx * dx + dy * dy);
+      }
+
+      if (distance <= playerState.radius + tuning.exp.collectPadding) {
+        state.exp += gem.value;
+        state.totalExp += gem.value;
+        state.gemsCollected += 1;
+        gemPool.release(gem);
+        list.splice(i, 1);
+      }
+    }
+  }
+
+  function applyCard(card) {
+    stats.add(card.apply);
+    if (card.apply.maxHpAdd) {
+      player.addMaxHp(card.apply.maxHpAdd, card.apply.healOnPick);
+    }
+    if (card.apply.shieldAdd) {
+      player.addShield(card.apply.shieldAdd);
+    }
+    // 武器升级卡只加对应武器的等级，Lv 成长由 weapons.js 按表换算
+    if (card.apply.weaponLevelAdd) {
+      const targetId = card.requireWeapon || weapons.state.currentId;
+      for (let i = 0; i < card.apply.weaponLevelAdd; i++) weapons.levelUp(targetId);
+    }
+    if (card.isCore && state.cores.indexOf(card.requireWeapon) < 0) {
+      state.cores.push(card.requireWeapon);
+    }
+  }
+
+  function choose(index) {
+    if (!state.active) return false;
+    const card = state.offered[index];
+    if (!card) return false;
+
+    applyCard(card);
+    state.levels[card.id] = (state.levels[card.id] || 0) + 1;
+    if (state.levels[card.id] >= card.maxStack) state.maxed.push(card.id);
+    state.lastChoice = {
+      id: card.id,
+      name: card.name,
+      rarity: card.rarity,
+      level: state.levels[card.id]
+    };
+    state.active = false;
+    state.offered = [];
+    state.version += 1;
+    probe.mark('upgrade_choose', { id: card.id, level: state.levels[card.id] });
+
+    checkLevelUp();
+    return true;
+  }
+
+  function update(dt) {
+    state.elapsed += dt;
+    if (state.active) return; // 三选一期间经验与世界一起冻结
+    updateGems(dt);
+    checkLevelUp();
+  }
+
+  return {
+    state: state,
+    update: update,
+    dropExp: dropExp,
+    choose: choose
+  };
+}
+
+module.exports = {
+  createUpgrade: createUpgrade
+};

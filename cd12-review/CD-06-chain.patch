@@ -1,0 +1,120 @@
+From 5a8cdda3d15577345c50e221bbe5552703a84b0d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?P1=20=E5=AE=A2=E6=88=B7=E7=AB=AF=E4=B8=BB=E7=A8=8B?=
+ <p1@rougdy.local>
+Date: Mon, 21 Dec 2026 23:35:34 +0800
+Subject: [PATCH] =?UTF-8?q?feat(weapons):=20=E7=94=B5=E5=BC=A7=E9=93=BE?=
+ =?UTF-8?q?=E5=87=BB=E7=BB=93=E7=AE=97=EF=BC=8C=E4=BF=AE=E6=AD=A3=2090=20?=
+ =?UTF-8?q?=E8=BE=B9=E7=95=8C=E3=80=81=E9=A6=96=E5=B8=A7=E5=B0=84=E7=A8=8B?=
+ =?UTF-8?q?=E4=B8=8E=E7=94=B5=E5=BC=A7=E5=BC=B9=E6=95=B0=E8=AF=AD=E4=B9=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ roguelike/systems/combat.js  | 53 +++++++++++++++++++++++++++++++++++-
+ roguelike/systems/weapons.js |  4 +--
+ 2 files changed, 54 insertions(+), 3 deletions(-)
+
+diff --git a/roguelike/systems/combat.js b/roguelike/systems/combat.js
+index 563bd55..d5e29e2 100644
+--- a/roguelike/systems/combat.js
++++ b/roguelike/systems/combat.js
+@@ -44,6 +44,8 @@ function createCombat(options) {
+   const bulletQuery = [];
+   const areaQuery = [];
+   const effectQuery = []; // 爆炸单独用一份，避免覆盖正在遍历的电弧/接触候选
++  const chainTargets = []; // 链击目标复用数组，按距离升序保留最近 N 个
++  const chainDist = [];
+ 
+   const state = {
+     enemies: [],
+@@ -76,6 +78,13 @@ function createCombat(options) {
+   let elapsed = 0;
+   let fireTimer = 0;
+ 
++  // 首帧探针就要有射程，避免 UI 读到 0
++  const initialAttack = weapons.getAttack();
++  const initialOrbit = initialAttack.mode === 'orbit';
++  state.weaponRange = initialOrbit ? initialAttack.radius : initialAttack.range;
++  state.bulletRange = state.weaponRange;
++  state.attackInterval = initialAttack.interval;
++
+   function valueOf(key) {
+     return stats.values[key] || 0;
+   }
+@@ -100,7 +109,7 @@ function createCombat(options) {
+       const dx = enemy.state.x - px;
+       const dy = enemy.state.y - py;
+       const distanceSq = dx * dx + dy * dy;
+-      if (distanceSq < bestSq) {
++      if (distanceSq <= bestSq) {
+         bestSq = distanceSq;
+         best = enemy;
+       }
+@@ -189,6 +198,48 @@ function createCombat(options) {
+       addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
+       rollHitEffects(enemy, damage); // 电弧 AOE 算命中，爆炸/冰冻全额触发
+     }
++    chainStrike(attack);
++  }
++
++  // 链击：AOE 之后对半径外最近的 N 个敌人各结算一次伤害（N=chain），只结算伤害、不判命中效果
++  function chainStrike(attack) {
++    const limit = attack.chain | 0;
++    if (limit <= 0) return;
++    const px = player.state.x;
++    const py = player.state.y;
++    const radiusSq = attack.radius * attack.radius;
++
++    chainTargets.length = 0;
++    chainDist.length = 0;
++    const list = state.enemies;
++    for (let i = 0; i < list.length; i++) {
++      const enemy = list[i];
++      if (enemy.state.dead) continue;
++      const dx = enemy.state.x - px;
++      const dy = enemy.state.y - py;
++      const distanceSq = dx * dx + dy * dy;
++      if (distanceSq <= radiusSq) continue; // 半径内已由 AOE 结算
++      let pos = chainTargets.length;
++      while (pos > 0 && chainDist[pos - 1] > distanceSq) pos -= 1;
++      if (pos >= limit) continue;
++      chainTargets.splice(pos, 0, enemy);
++      chainDist.splice(pos, 0, distanceSq);
++      if (chainTargets.length > limit) {
++        chainTargets.pop();
++        chainDist.pop();
++      }
++    }
++
++    for (let i = 0; i < chainTargets.length; i++) {
++      const enemy = chainTargets[i];
++      if (enemy.state.dead) continue;
++      const crit = rng() < character.base.critRate + valueOf('critRateAdd');
++      const damage = Math.round(attack.damage * (crit ? character.base.critMultiplier : 1));
++      damageEnemy(enemy, damage);
++      state.lastDamage = damage;
++      state.lastCrit = crit;
++      addDamageNumber(enemy.state.x, enemy.state.y - enemy.state.radius, damage, crit);
++    }
+   }
+ 
+   function damageEnemy(enemy, amount) {
+diff --git a/roguelike/systems/weapons.js b/roguelike/systems/weapons.js
+index 65d44a4..57d4839 100644
+--- a/roguelike/systems/weapons.js
++++ b/roguelike/systems/weapons.js
+@@ -89,8 +89,8 @@ function createWeapons(options) {
+     const pierceAdd = Math.round(stats.values.pierceAdd || 0);
+     const arcChainAdd = Math.round(stats.values.arcChainAdd || 0);
+     attack.interval = Math.max(0.05, def.attack.interval * speedFactor);
+-    // 弹道武器加弹数；环绕武器不吃弹数，改由 multishot 卡的 arcRadiusPct 转成半径
+-    attack.count = isOrbit ? 1 : def.attack.count + projectileAdd;
++    // 弹道武器加弹数；环绕武器用半径判定，弹数保持表值 0
++    attack.count = isOrbit ? def.attack.count : def.attack.count + projectileAdd;
+     attack.range = def.attack.range;
+     attack.pierce = isOrbit ? 0 : def.attack.pierce + pierceAdd;
+     attack.spreadDeg = def.attack.spreadDeg || 0;
+-- 
+2.47.3
+
