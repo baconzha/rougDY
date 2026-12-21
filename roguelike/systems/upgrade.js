@@ -178,9 +178,10 @@ function createUpgrade(options) {
       }
     }
 
+    // 进化卡是独立占位：不占稀有度、不参与 70/25/5、不计入保底
     let gotHigh = false;
     for (let i = 0; i < offer.length; i++) {
-      if (offer[i].rarity !== 'common') gotHigh = true;
+      if (offer[i] !== evo && offer[i].rarity !== 'common') gotHigh = true;
     }
     state.pityCounter = gotHigh ? 0 : state.pityCounter + 1;
     state.draws += 1;
