@@ -2,6 +2,7 @@
 
 const tuning = require('../core/tuning');
 const tables = require('../core/tables');
+const screen = require('../core/screen');
 const probe = require('../core/probe');
 const createPool = require('../core/pool').createPool;
 const createWeapons = require('./weapons').createWeapons;
@@ -234,14 +235,18 @@ function createUpgrade(options) {
 
   function dropExp(x, y, value) {
     const amount = typeof value === 'number' ? value : 1;
+    // 屏幕外击杀（正式波次怪从屏幕外进场）掉的经验宝石夹回场内，避免永远拾取不到
+    const pad = tuning.exp.dropPadding;
+    const gx = Math.min(Math.max(x, pad), screen.DESIGN_WIDTH - pad);
+    const gy = Math.min(Math.max(y, pad), screen.DESIGN_HEIGHT - pad);
     const gem = gemPool.acquire();
     if (!gem) {
       // 池满（同屏宝石上限）：并入最近一颗，经验不丢也不无限堆积
       let nearest = null;
       let nearestSq = Infinity;
       for (let i = 0; i < state.gems.length; i++) {
-        const dx = state.gems[i].x - x;
-        const dy = state.gems[i].y - y;
+        const dx = state.gems[i].x - gx;
+        const dy = state.gems[i].y - gy;
         const sq = dx * dx + dy * dy;
         if (sq < nearestSq) {
           nearestSq = sq;
@@ -254,8 +259,8 @@ function createUpgrade(options) {
       }
       return;
     }
-    gem.x = x;
-    gem.y = y;
+    gem.x = gx;
+    gem.y = gy;
     gem.value = amount;
     state.gems.push(gem);
   }
