@@ -59,6 +59,9 @@
       },
       createCanvas: function () { return canvas; },
       createImage: function () { return new Image(); },
+      // 每个验收页面用内存存储，等价于全新安装（首局）
+      getStorageSync: function () { return undefined; },
+      setStorageSync: function () {},
       onShow: function (h) { handlers.show.push(h); },
       onHide: function (h) { handlers.hide.push(h); },
       onTouchStart: function (h) { handlers.touchstart.push(h); },
@@ -95,6 +98,7 @@
       tick: tick,
       fps: 60,
       paused: false,
+      tutorial: { firstRun: true, show: true },
       player: { hp: 72, maxHp: 100, shield: 15, dashCd: 2.4, dashCdMax: 6 },
       upgrade: {
         active: upgradeActive,
@@ -299,6 +303,9 @@
     check('卡片在核心带内但属于暂停态弹层', layout.intersects(layout.cardRect(1), coreBand));
 
     // 4) 提示条文案与时长
+    const gd03 = ['按住屏幕拖动移动', '自动攻击，靠近敌人', '选一个，马上变强'];
+    check('教程文案为 GD-03 原文', JSON.stringify(tips.TIPS.map(function (t) { return t.text; })) ===
+      JSON.stringify(gd03), tips.TIPS.map(function (t) { return t.text; }));
     for (let i = 0; i < tips.TIPS.length; i++) {
       const tip = tips.TIPS[i];
       const length = Array.from(tip.text).length;
@@ -306,6 +313,18 @@
       check('提示 ' + (i + 1) + ' 显示 ≤3 秒', tip.end - tip.start <= 3.0001, tip.end - tip.start);
     }
     check('同一时刻只命中一条提示', tips.activeTip(60) === tips.TIPS[0] && tips.activeTip(0) === null);
+
+    // 4.1) 首局标记：同一存储第二次启动不再显示
+    const tutorialModule = window.__RGLoad('systems/tutorial.js');
+    const fakeStorage = {
+      data: {},
+      getStorage: function (key) { return this.data[key]; },
+      setStorage: function (key, value) { this.data[key] = value; }
+    };
+    const firstTutorial = tutorialModule.createTutorial({ storage: fakeStorage });
+    check('首局教程 begin()=true', firstTutorial.begin() === true);
+    const secondTutorial = tutorialModule.createTutorial({ storage: fakeStorage });
+    check('第二局教程 begin()=false', secondTutorial.begin() === false);
 
     // 5) 卡框三态齐全
     for (let i = 0; i < 3; i++) {
@@ -329,9 +348,12 @@
       maxHp: RG.player.maxHp,
       weapon: RG.weapon.id,
       exp: RG.upgrade.exp,
-      expToNext: RG.upgrade.expToNext
+      expToNext: RG.upgrade.expToNext,
+      tutorial: RG.tutorial.show,
+      firstRun: RG.tutorial.firstRun
     };
     check('战斗启动后 tick 推进', before.tick > 0, before.tick);
+    check('全新安装首局显示教程', before.tutorial === true && before.firstRun === true, before);
     check('HUD 数据齐备（HP/武器/经验）', before.hp > 0 && before.weapon === 'pulse' && before.expToNext > 0, before);
     check('探针提供摇杆绘制坐标', 'originX' in RG.input && 'knobX' in RG.input);
     check('探针提供卡牌层数快照', RG.upgrade.levels && typeof RG.upgrade.levels === 'object');
