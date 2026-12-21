@@ -1083,6 +1083,9 @@ fx_crit_00                icon_weapon_pulse          bg_ruins
 | 提交（AD-UI） | `a6a1f6e feat(art): 新增 AD-UI 套件图集与预览（44 帧）`；`3595a8c docs(art): 补第 19/20 节` |
 | 提交（AD-UI 修订） | `8cd8cf1 feat(art): 新增满层角标并将伤害数字拆为源图集（运行时 25 帧）`；`914ae73 docs(art): 第 20 节按主策确认更新` |
 | 推送（AD-UI） | 成功，`origin/feat/art-ui-kit`；**未合并 main**（main 停在 `374b303`） |
-| `assets/manifest.json` | 4 个图集（角色 16 + 敌人 12 + UI 运行时 25 + 数字源 20，共 73 帧）+ 1 个背景 |
+| 分支（AD-08） | `feat/art-ad08-screens`（自 `b56ab27` 拉出） |
+| 提交（AD-08） | `0960360 feat(art): 新增 AD-08 六屏线框与视觉稿（主界面/选人/结算/复活/天赋/暂停）`；`2959dd5 docs(art): 新增第 21 节 AD-08 六屏规范与交付记录` |
+| 推送（AD-08） | 成功，`origin/feat/art-ad08-screens`；**未合并 main** |
+| `assets/manifest.json` | 4 个图集（角色 16 + 敌人 12 + UI 运行时 25 + 数字源 20，共 73 帧）+ 1 个背景 + `screens`（AD-08 六屏，`runtime:false`）+ `screenSheets`（总览 / 规范表） |
 
-**包体提醒：** `assets/` 目前含 1.2 MB（其中 659 KB 为文档图：参考图/色板/规范图，不参与运行时但计入主包）。建议在 AD-12 图集整理时把 `assets/art_style/` 移到仓库根 `art/style_board/`，`assets/` 只留 `art_style.md`。
+**包体提醒：** `assets/` 目前 2.5 MB，其中**运行时只有 164 KB**（4 个图集 130 KB + `bg_ruins` 37 KB）；其余 2.3 MB 全是规范/预览图（`art_style/` 472 KB、`ui/` 1000 KB（含 AD-08 592 KB）、`preview_*.png` 653 KB、`art_style.md` 68 KB），不参与运行时但计入主包。建议在 AD-12 图集整理时把 `assets/art_style/`、`ui/screens/`、各 `preview_*.png` 移出 `assets/`（例如仓库根 `art/`），`assets/` 只留 `art_style.md` 与运行时图集；本批已把六屏 PNG 量化到 128–224 色（592 KB，未量化约 1.3 MB）。
