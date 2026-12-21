@@ -1,8 +1,9 @@
-// data/weapons.js —— [冻结 FROZEN v0.2]（2026-12-19）—— 策划（GD）唯一可写，程序只读消费
+// data/weapons.js —— [冻结 FROZEN v0.3]（12-19 冻结 / 12-22 新增 chainHopRange）—— 策划（GD）唯一可写，程序只读消费
 // 冻结：数值与字段结构锁定。改数值 → 记入 docs/GD-04-卡池权重与保底规则.md「变更记录」并升 v0.x；
 //   改字段 → 走分工案 3.3 变更单（D6 结构 freeze 后需 P1 评估影响面）。
 // 来源：A-开发计划-选型版.md 3.4 武器与进化 / 4.3 武器与进化 / 3.8 解锁
 // v0.2 变更：攻速口径锁定为「攻击间隔 × (1 − pct)」（用户拍板 3），新增 upgradeCardId 指向武器升级卡。
+// v0.3 变更（2026-12-22）：电弧新增 `chainHopRange: 200`（链式单跳距离，见 GD-04 6.3 逐跳口径）；其余数值未动。
 // 口径：
 //   1) attack 内的 damage/interval/count/range 等均为 Lv1 基础值，单位 px、秒。
 //   2) mode 枚举：projectile（弹道）| orbit（环绕）| beam（持续光束，仅进化）。
@@ -105,6 +106,8 @@ module.exports = [
     upgradeCardId: 'weapon_arc', // v0.2 新增
     role: '环绕、清群、单体弱',
     desc: '半径 90 环绕自动打附近',
+    // v0.3 新增：链式单跳距离。首跳 = 玩家 → 半径外最近且 ≤ radius + 200；后续 = 当前目标 → 未命中且 ≤ 200（GD-04 6.3）
+    chainHopRange: 200,
     unlock: { type: 'coins', cost: 800 }, // [文档] 3.8 / 4.6 解锁 800 金币
     maxLevel: 5,
     attack: {
