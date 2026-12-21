@@ -1,9 +1,14 @@
-// data/upgrades.js —— [冻结 FROZEN v0.2]（2026-12-19）—— 策划（GD）唯一可写，程序只读消费
+// data/upgrades.js —— [冻结 FROZEN v0.4]（12-19 冻结 / 12-20 措辞修订 / 12-21 叠层字段）—— 策划（GD）唯一可写，程序只读消费
 // 冻结：数值与字段结构锁定。改数值 → 记入 docs/GD-04-卡池权重与保底规则.md「变更记录」并升 v0.x；
 //   改字段 → 走分工案 3.3 变更单（D6 结构 freeze 后需 P1 评估影响面）。
 // 来源：A-开发计划-选型版.md 3.3 三选一 / 3.4 武器与进化 / 4.3 武器升级 / 4.4 升级池 / 4.7 经验与等级
 // v0.2 变更（用户已拍板 GD-04 四问）：新增 3 张武器升级卡、攻击间隔口径改为 ×(1−pct)、
 //   爆炸弹补 explosiveDmgPct 0.95、保底计数单位锁定「三选一次数」。数值其余未动。
+// v0.3 变更（2026-12-20，用户拍板）：仅 `LEVEL_UP_RULES.attackSpeed` 措辞改为「段内加算、跨来源乘算」
+//   （单段 Σ 在散射炮 Lv5 + 攻速卡 5 层时会算出 0.088s 甚至负数）。数值、字段名、卡表未动。
+// v0.4 变更（2026-12-21，用户拍板）：explosive / frost 新增 `stackChancePerLayer: 0.05`，
+//   明确「层数只加概率、每层 +5%」：爆炸弹 15/20/25%、冻结弹 10/15/20%。基础值未变。
+//   口径说明见 docs/GD-04-卡池权重与保底规则.md 第 6.2 / 6.5 节。
 // 契约：分工案 3.3 —— 顶层是数组，字段名 freeze 后不改语义，只允许新增字段。
 //   id / name / desc / rarity / weight / maxStack / apply / requireWeapon / isCore 为 3.3 已冻结字段。
 //   本批新增只读常量挂在 module.exports.LEVEL_UP_RULES 上（数组本体仍是 module.exports），
@@ -30,7 +35,7 @@ module.exports = [
     rarity: 'common', // [文档] 4.4
     weight: 100,
     maxStack: 5, // [文档] 4.4
-    apply: { attackSpeedPct: 0.12 }, // [文档] 4.4；口径 v0.2：间隔 = interval × (1 − ΣattackSpeedPct)
+    apply: { attackSpeedPct: 0.12 }, // [文档] 4.4；口径 v0.3：间隔 = base × (1−Σ武器等级) × (1−Σ通用卡) × (1−Σ天赋)
     requireWeapon: null,
     isCore: false
   },
@@ -157,7 +162,8 @@ module.exports = [
     rarity: 'rare', // [文档] 4.4
     weight: 100,
     maxStack: 3, // [文档] 4.4
-    apply: { slowChance: 0.1, slowPct: 0.3, slowDuration: 1 }, // [文档] 4.4
+    // [文档] 4.4；v0.4：层数只加概率，概率 = 0.10 + 0.05 × (已叠层−1) → L1/L2/L3 = 10%/15%/20%
+    apply: { slowChance: 0.1, slowPct: 0.3, slowDuration: 1, stackChancePerLayer: 0.05 },
     requireWeapon: null,
     isCore: false
   },
@@ -181,7 +187,9 @@ module.exports = [
     rarity: 'epic', // [文档] 4.4
     weight: 100,
     maxStack: 3, // [文档] 4.4
-    apply: { explosiveChance: 0.15, explosiveRadius: 40, explosiveDmgPct: 0.95 }, // [文档] 4.4 概率/半径；dmg 倍率按用户拍板 v0.2 = 0.95
+    // [文档] 4.4 概率/半径；dmg 倍率按用户拍板 v0.2 = 0.95
+    // v0.4：层数只加概率，概率 = 0.15 + 0.05 × (已叠层−1) → L1/L2/L3 = 15%/20%/25%
+    apply: { explosiveChance: 0.15, explosiveRadius: 40, explosiveDmgPct: 0.95, stackChancePerLayer: 0.05 },
     requireWeapon: null,
     isCore: false
   },
@@ -229,7 +237,7 @@ module.exports.LEVEL_UP_RULES = {
   rarityWeights: { common: 70, rare: 25, epic: 5 },
 
   // [文档] 3.3 连续 5 次没有稀有及以上，下一次必出稀有
-  // v0.2 已定：计数单位 = 三选一次数（不是单张卡），用户拍板 1
+  // v0.2 已定：计数单位 = 三选一次数（不是单张卡）
   pity: { missThreshold: 5, minRarity: 'rare', unit: 'draw' },
 
   // [文档] 3.3 每次三选一开 3 张，同次不重复，至少 1 张与当前武器相关
@@ -239,8 +247,15 @@ module.exports.LEVEL_UP_RULES = {
   // [文档] 3.4 武器 Lv5 + 持有核心 → 下一次升级必出进化（占 1 卡）；跳过则下次 50% 权重出现
   evolutionCard: { requiredWeaponLevel: 5, skipRetryWeightPct: 50 },
 
-  // v0.2 已定（用户拍板 3）：攻速加成为线性缩短间隔，实际间隔 = interval × (1 − ΣattackSpeedPct)
-  attackSpeed: { mode: 'intervalMul', intervalMultiplierFormula: '1 - attackSpeedPct' },
+  // v0.3 已定（用户拍板，替代 v0.2 的单段 Σ 写法）：攻速「段内加算、跨来源乘算」
+  //   实际间隔 = base × (1 − Σ武器等级攻速) × (1 − Σ通用卡攻速) × (1 − Σ天赋攻速)
+  //   例：散射炮 Lv5 = 1.10 × (1 − 0.08×4) = 0.748s；再叠 5 层射速超频 = 0.748 × 0.40 ≈ 0.299s
+  //   字段名与数值不变，仅措辞修订；实现需保留「间隔系数 ≥ 0.2（射速 ≤ 5 倍）」防御性下限
+  //   （0.2 = 5 倍射速，只挡 0/负值；当前极限配装系数 0.2448 不会触发，不参与平衡）
+  attackSpeed: {
+    mode: 'intervalMul',
+    intervalMultiplierFormula: '(1 - weaponLevelPct) * (1 - cardPct) * (1 - talentPct)'
+  },
 
   // [文档] 3.3 广告刷新：每局 1 次，刷新后至少 1 张稀有（P1）
   adRefresh: { perRun: 1, minRarity: 'rare' },
