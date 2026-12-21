@@ -1,12 +1,15 @@
-// data/enemies.js —— [冻结 FROZEN v0.2] 策划（GD）唯一可写，程序只读消费
-// 冻结：2026-12-19 用户审核通过，数值与字段结构锁定。改数值 → 记入 docs/GD-04-卡池权重与保底规则.md「变更记录」并升 v0.x；
+// data/enemies.js —— [冻结 FROZEN v0.3]（12-19 冻结 / 12-22 Boss 弹幕/冲锋/AOE 参数入表）—— 策划（GD）唯一可写，程序只读消费
+// 冻结：数值与字段结构锁定。改数值 → 记入 docs/GD-04-卡池权重与保底规则.md「变更记录」并升 v0.x；
 //   改字段 → 走分工案 3.3 变更单（D6 结构 freeze 后需 P1 评估影响面）。
 // 来源：A-开发计划-选型版.md 3.5 敌人与 Boss / 4.7 经验 / 4.6 金币 / 6.2（A 文档）基础 HP 与接触伤害
+// v0.3 变更（2026-12-22）：Boss 三阶段补齐 `scharge`/AOE/弹幕的完整参数（bulletSpeed/bulletDmg/bulletRadius、
+//   charge.speed/duration/damage、aoe.radius/damage），全部 [GD 初值]，D19 用实测数据替换。其余敌人数值未动。
 // 口径：
 //   1) hp 是「基础 HP」，实际 HP = hp × (1 + 0.25 × 分钟数) × 波次系数（3.6，见 waves.js）。
 //   2) exp / coin 为单只击杀产出；金币击杀记账、结算统一发放（3.2）。
 //   3) kind 枚举：minion | elite | boss。
-// 标注 [文档] = 文档明确给出；[待确认] = 文档未给，本批为假设值，需 GD 在 20 人测试前调。
+//   4) 运行时 tuning 只允许「读表默认值 + 调试覆盖」，不得成为生产数值来源（铁律 3）。
+// 标注 [文档] = 文档明确给出；[GD 初值] = 文档未给、由 GD 给的初值，D19 替换；[待确认] = 假设值。
 
 module.exports = [
   {
@@ -123,14 +126,31 @@ module.exports = [
     ranged: null,
     abilities: [],
     phaseSwitchFreeze: 0.5, // [文档] 3.5 阶段切换 0.5 秒停帧 + 音效
+    // v0.3：三阶段参数已补全，下列 bulletSpeed/bulletDmg/bulletRadius、charge.speed/duration/damage、aoe.radius/damage 均为 [GD 初值]
+    //   讲究：弹伤 8 是按「阶段 3 约 3 发/s」密度反推（12 会让站桩 3 秒掉 108 HP）；
+    //   冲锋伤害直接复用 contactDmg 20（冲锋 = 身体撞击，不另开第二个数）；
+    //   冲锋速度 600 × 0.45s ≈ 270 px 位移（占位 220 × 0.45 = 99 px 几乎必不中）。
+    //   AOE 间隔 8 s，取自 A 文档 6.5「地面 AOE 每 8 秒」（选型版只给了 1 s 预警）。
     phases: [
       {
         id: 'p1',
         hpMax: 1.0,
         hpMin: 0.6, // [文档] 3.5 阶段 1：100–60%
         speed: 70, // [文档] 3.5
-        radial: { interval: 4, count: 8 }, // [文档] 每 4 秒 8 发径向弹
-        charge: { interval: 6, telegraph: 0.8 }, // [文档] 每 6 秒冲锋，0.8 秒预警
+        radial: {
+          interval: 4, // [文档] 每 4 秒
+          count: 8, // [文档] 8 发径向弹
+          bulletSpeed: 180, // [GD 初值] 玩家到 Boss 约 400 px，飞 2.2 s
+          bulletDmg: 8, // [GD 初值]
+          bulletRadius: 8 // [GD 初值]
+        },
+        charge: {
+          interval: 6, // [文档] 每 6 秒
+          telegraph: 0.8, // [文档] 0.8 秒预警
+          speed: 600, // [GD 初值]
+          duration: 0.45, // [GD 初值] 约 270 px 位移
+          damage: 20 // [GD 初值] = contactDmg，不另设第二个数
+        },
         summon: null,
         aoe: null
       },
@@ -139,8 +159,20 @@ module.exports = [
         hpMax: 0.6,
         hpMin: 0.3, // [文档] 3.5 阶段 2：60–30%
         speed: 70, // [文档] 3.5 未改移速，沿用 70
-        radial: { interval: 4, count: 12 }, // [文档] 径向弹变 12 发（间隔沿用 4 秒，[待确认]）
-        charge: { interval: 6, telegraph: 0.8 }, // [待确认] 3.5 未写阶段 2 冲锋变化，沿用阶段 1
+        radial: {
+          interval: 4, // [文档] 径向弹变 12 发（间隔沿用 4 秒）
+          count: 12, // [文档]
+          bulletSpeed: 180, // [GD 初值] 同 p1
+          bulletDmg: 8, // [GD 初值]
+          bulletRadius: 8 // [GD 初值]
+        },
+        charge: {
+          interval: 6, // [待确认] 3.5 未写阶段 2 冲锋变化，沿用阶段 1
+          telegraph: 0.8, // [文档]
+          speed: 600, // [GD 初值]
+          duration: 0.45, // [GD 初值]
+          damage: 20 // [GD 初值]
+        },
         summon: { interval: 10, count: 4, enemy: 'crawler' }, // [文档] 每 10 秒召唤 4 只爬虫
         aoe: null
       },
@@ -149,10 +181,27 @@ module.exports = [
         hpMax: 0.3,
         hpMin: 0.0, // [文档] 3.5 阶段 3：<30%
         speed: 90, // [文档] 3.5 移速 90
-        radial: { interval: 4, count: 12 }, // [待确认] 3.5 未写阶段 3 是否停弹幕，沿用 12 发
-        charge: { interval: 4, telegraph: 0.8 }, // [文档] 冲锋每 4 秒
+        radial: {
+          interval: 4, // [待确认] 3.5 未写阶段 3 是否停弹幕，沿用 12 发
+          count: 12, // [待确认]
+          bulletSpeed: 180, // [GD 初值]
+          bulletDmg: 8, // [GD 初值]
+          bulletRadius: 8 // [GD 初值]
+        },
+        charge: {
+          interval: 4, // [文档] 冲锋每 4 秒
+          telegraph: 0.8, // [文档]
+          speed: 600, // [GD 初值]
+          duration: 0.45, // [GD 初值]
+          damage: 20 // [GD 初值]
+        },
         summon: { interval: 10, count: 4, enemy: 'crawler' }, // [待确认] 3.5 未写阶段 3 是否继续召唤，沿用
-        aoe: { interval: 8, telegraph: 1 } // [文档] A 文档 6.5 地面 AOE 每 8 秒；选型版只给 1 秒预警
+        aoe: {
+          interval: 8, // [文档] A 文档 6.5 地面 AOE 每 8 秒（选型版只给 1 秒预警）
+          telegraph: 1, // [文档] 3.5 1 秒预警
+          radius: 120, // [GD 初值]
+          damage: 20 // [GD 初值]
+        }
       }
     ]
   }
